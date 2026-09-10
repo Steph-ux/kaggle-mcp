@@ -190,14 +190,24 @@ async function main(): Promise<number> {
   }
 
   if (cmd === "tools") {
-    const { buildTools } = await import("./tools/registry.js");
-    const tools = buildTools();
+    const { buildTools, domainsForToolsets } = await import("./tools/registry.js");
+    const { CUSTOM_TOOLS } = await import("./tools/custom.js");
+    const gen = buildTools({ reserved: new Set(CUSTOM_TOOLS.map((t) => t.name)) });
+    // Same rule the server applies, so this count cannot drift from tools/list again.
+    const wanted = new Set([...domainsForToolsets(process.env.KAGGLE_MCP_TOOLSETS ?? "all"), "core"]);
+    const customs = CUSTOM_TOOLS.filter((t) => !t.domain || wanted.has(t.domain) || wanted.has("all"));
     const needle = (values.filter as string | undefined)?.toLowerCase();
-    for (const t of tools) {
+    for (const t of gen) {
       if (needle && !(t.name + t.rpc + t.description).toLowerCase().includes(needle)) continue;
       process.stdout.write(`${t.name.padEnd(52)} ${t.rpc}${t.binary ? "  [file]" : ""}\n`);
     }
-    process.stdout.write(`\n${tools.length} tools.\n`);
+    process.stdout.write(`\n— hand-written orchestration tools —\n`);
+    for (const t of customs) {
+      if (needle && !(t.name + t.description).toLowerCase().includes(needle)) continue;
+      process.stdout.write(`${t.name.padEnd(52)} ${t.domain ?? "core"}\n`);
+    }
+    // The MCP surface is generated + custom; reporting only one half understated it by 17.
+    process.stdout.write(`\n${gen.length} generated + ${customs.length} orchestration = ${gen.length + customs.length} tools exposed via MCP.\n`);
     return 0;
   }
 

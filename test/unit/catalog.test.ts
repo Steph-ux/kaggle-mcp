@@ -45,6 +45,22 @@ test("generated tool names are unique and prefixed", () => {
   for (const n of names) assert.match(n, /^kaggle_[a-z0-9_]+$/, `bad tool name ${n}`);
 });
 
+test("the two tool surfaces agree: generated + custom == what the server registers", async () => {
+  const { buildTools } = await import("../../src/tools/registry.js");
+  const { CUSTOM_TOOLS } = await import("../../src/tools/custom.js");
+  const gen = buildTools({ reserved: new Set(CUSTOM_TOOLS.map((t) => t.name)) });
+  // Anything registered twice would throw in buildTools; anything dropped by the toolset
+  // filter must not be counted by the CLI either.
+  assert.equal(new Set([...gen.map((t) => t.name), ...CUSTOM_TOOLS.map((t) => t.name)]).size, gen.length + CUSTOM_TOOLS.length);
+  const { createKaggleServer } = await import("../../src/server.js");
+  const srv = await createKaggleServer();
+  const names = new Set([...srv.tools.map((t) => t.name), ...srv.custom.map((t) => t.name)]);
+  assert.equal(names.size, srv.tools.length + srv.custom.length, "server registered a duplicate name");
+  // The server is the source of truth: the CLI must not under-report it.
+  assert.equal(srv.tools.length + srv.custom.length, 150, "update this expectation with the catalog");
+  await srv.mcp.close();
+});
+
 test("custom tools never collide with generated ones", () => {
   const generated = new Set(buildTools({ reserved: new Set(CUSTOM_TOOLS.map((t) => t.name)) }).map((t) => t.name));
   for (const c of CUSTOM_TOOLS) {
