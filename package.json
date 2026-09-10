@@ -1,0 +1,52 @@
+{
+  "name": "kaggle-mcp",
+  "version": "1.0.0",
+  "description": "Full Kaggle MCP server — OAuth2 (PKCE + Google login), datasets, competitions, kernels, models, submissions, discussions, search. 143 Kaggle RPCs.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "kaggle-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/post-build.mjs",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "tsx --test --test-force-exit \"test/unit/*.test.ts\"",
+    "test:protocol": "npm run build && tsx test/stdio.e2e.ts",
+    "test:live": "tsx --test --test-force-exit test/integration/live.test.ts",
+    "test:all": "tsx --test --test-force-exit \"test/unit/*.test.ts\" test/integration/live.test.ts",
+    "demo": "npm run build && node dist/index.js demo",
+    "auth:login": "tsx src/index.ts auth login",
+    "auth:status": "tsx src/index.ts auth status",
+    "permissions": "tsx src/index.ts auth permissions",
+    "codegen": "python scripts/codegen-catalog.py"
+  },
+  "keywords": [
+    "mcp",
+    "kaggle",
+    "oauth2",
+    "pkce",
+    "datasets",
+    "competitions",
+    "data-science",
+    "kaggle-api"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

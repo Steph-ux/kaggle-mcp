@@ -1,0 +1,5014 @@
+{
+ "admin.InboxFileService/CreateInboxFile": {
+  "service": "admin.InboxFileService",
+  "method": "CreateInboxFile",
+  "py_fn": "create_inbox_file",
+  "request_class": "CreateInboxFileRequest",
+  "response_class": "CreateInboxFileResponse",
+  "fields": [
+   {
+    "json": "virtualDirectory",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "blobFileToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentsApiService/CreateHarness": {
+  "service": "agents.AgentsApiService",
+  "method": "CreateHarness",
+  "py_fn": "create_harness",
+  "request_class": "ApiCreateHarnessRequest",
+  "response_class": "ApiHarness",
+  "fields": [
+   {
+    "json": "harness",
+    "wire": "",
+    "type": "<class 'kagglesdk.agents.types.agents_api_service.ApiHarness'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentsApiService/GetHarness": {
+  "service": "agents.AgentsApiService",
+  "method": "GetHarness",
+  "py_fn": "get_harness",
+  "request_class": "ApiGetHarnessRequest",
+  "response_class": "ApiHarness",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentsApiService/CreateHarnessVersion": {
+  "service": "agents.AgentsApiService",
+  "method": "CreateHarnessVersion",
+  "py_fn": "create_harness_version",
+  "request_class": "ApiCreateHarnessVersionRequest",
+  "response_class": "ApiHarnessVersion",
+  "fields": [
+   {
+    "json": "harnessVersion",
+    "wire": "",
+    "type": "<class 'kagglesdk.agents.types.agents_api_service.ApiHarnessVersion'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentsApiService/GetHarnessVersion": {
+  "service": "agents.AgentsApiService",
+  "method": "GetHarnessVersion",
+  "py_fn": "get_harness_version",
+  "request_class": "ApiGetHarnessVersionRequest",
+  "response_class": "ApiHarnessVersion",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentsApiService/ListHarnesses": {
+  "service": "agents.AgentsApiService",
+  "method": "ListHarnesses",
+  "py_fn": "list_harnesses",
+  "request_class": "ApiListHarnessesRequest",
+  "response_class": "ApiListHarnessesResponse",
+  "fields": [
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "filter",
+    "wire": "",
+    "type": "<class 'kagglesdk.agents.types.agent_service.ListHarnessesFilter'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentsApiService/CreateAgent": {
+  "service": "agents.AgentsApiService",
+  "method": "CreateAgent",
+  "py_fn": "create_agent",
+  "request_class": "ApiCreateAgentRequest",
+  "response_class": "ApiAgent",
+  "fields": [
+   {
+    "json": "agent",
+    "wire": "",
+    "type": "<class 'kagglesdk.agents.types.agents_api_service.ApiAgent'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentsApiService/GetAgent": {
+  "service": "agents.AgentsApiService",
+  "method": "GetAgent",
+  "py_fn": "get_agent",
+  "request_class": "ApiGetAgentRequest",
+  "response_class": "ApiAgent",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentsApiService/ListAgents": {
+  "service": "agents.AgentsApiService",
+  "method": "ListAgents",
+  "py_fn": "list_agents",
+  "request_class": "ApiListAgentsRequest",
+  "response_class": "ApiListAgentsResponse",
+  "fields": [
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "filter",
+    "wire": "",
+    "type": "<class 'kagglesdk.agents.types.agent_service.ListAgentsFilter'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentExamService/CreateAgentExamAgent": {
+  "service": "agents.AgentExamService",
+  "method": "CreateAgentExamAgent",
+  "py_fn": "create_agent_exam_agent",
+  "request_class": "ApiCreateAgentExamAgentRequest",
+  "response_class": "ApiCreateAgentExamAgentResponse",
+  "fields": [
+   {
+    "json": "name",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "model",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "version",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "description",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "agentType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentExamService/GetAgentExamAgent": {
+  "service": "agents.AgentExamService",
+  "method": "GetAgentExamAgent",
+  "py_fn": "get_agent_exam_agent",
+  "request_class": "ApiGetAgentExamAgentRequest",
+  "response_class": "ApiGetAgentExamAgentResponse",
+  "fields": [
+   {
+    "json": "agentId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentExamService/CreateAgentExamSubmission": {
+  "service": "agents.AgentExamService",
+  "method": "CreateAgentExamSubmission",
+  "py_fn": "create_agent_exam_submission",
+  "request_class": "ApiCreateAgentExamSubmissionRequest",
+  "response_class": "ApiCreateAgentExamSubmissionResponse",
+  "fields": [],
+  "body_fields": "*"
+ },
+ "agents.AgentExamService/CompleteAgentExamSubmission": {
+  "service": "agents.AgentExamService",
+  "method": "CompleteAgentExamSubmission",
+  "py_fn": "complete_agent_exam_submission",
+  "request_class": "ApiCompleteAgentExamSubmissionRequest",
+  "response_class": "ApiCompleteAgentExamSubmissionResponse",
+  "fields": [
+   {
+    "json": "submissionId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "answers",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "agents.AgentExamService/GetAgentExamSubmission": {
+  "service": "agents.AgentExamService",
+  "method": "GetAgentExamSubmission",
+  "py_fn": "get_agent_exam_submission",
+  "request_class": "ApiGetAgentExamSubmissionRequest",
+  "response_class": "ApiGetAgentExamSubmissionResponse",
+  "fields": [
+   {
+    "json": "submissionId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentExamService/ListTopAgentExamAgents": {
+  "service": "agents.AgentExamService",
+  "method": "ListTopAgentExamAgents",
+  "py_fn": "list_top_agent_exam_agents",
+  "request_class": "ApiListTopAgentExamAgentsRequest",
+  "response_class": "ApiListTopAgentExamAgentsResponse",
+  "fields": [
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "agents.AgentExamService/GetAgentExamInsights": {
+  "service": "agents.AgentExamService",
+  "method": "GetAgentExamInsights",
+  "py_fn": "get_agent_exam_insights",
+  "request_class": "ApiGetAgentExamInsightsRequest",
+  "response_class": "ApiGetAgentExamInsightsResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarksApiService/CreateBenchmarkModelVersionConfig": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "CreateBenchmarkModelVersionConfig",
+  "py_fn": "create_benchmark_model_version_config",
+  "request_class": "ApiCreateBenchmarkModelVersionConfigRequest",
+  "response_class": "ApiBenchmarkModelVersionConfig",
+  "fields": [
+   {
+    "json": "config",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmarks_api_service.ApiBenchmarkModelVersionConfig'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "benchmarks.BenchmarksApiService/GetBenchmarkModelVersionConfig": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "GetBenchmarkModelVersionConfig",
+  "py_fn": "get_benchmark_model_version_config",
+  "request_class": "ApiGetBenchmarkModelVersionConfigRequest",
+  "response_class": "ApiBenchmarkModelVersionConfig",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarksApiService/ListBenchmarkModelVersionConfigs": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "ListBenchmarkModelVersionConfigs",
+  "py_fn": "list_benchmark_model_version_configs",
+  "request_class": "ApiListBenchmarkModelVersionConfigsRequest",
+  "response_class": "ApiListBenchmarkModelVersionConfigsResponse",
+  "fields": [
+   {
+    "json": "benchmarkModelVersionIds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarksApiService/GetBenchmarkLeaderboard": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "GetBenchmarkLeaderboard",
+  "py_fn": "get_benchmark_leaderboard",
+  "request_class": "ApiGetBenchmarkLeaderboardRequest",
+  "response_class": "ApiBenchmarkLeaderboard",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "benchmarkSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarksApiService/ListBenchmarkModels": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "ListBenchmarkModels",
+  "py_fn": "list_benchmark_models",
+  "request_class": "ApiListBenchmarkModelsRequest",
+  "response_class": "ApiListBenchmarkModelsResponse",
+  "fields": [
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "readMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarksApiService/CreateBenchmarkVersionAgentMappings": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "CreateBenchmarkVersionAgentMappings",
+  "py_fn": "create_benchmark_version_agent_mappings",
+  "request_class": "ApiCreateBenchmarkVersionAgentMappingsRequest",
+  "response_class": "ApiCreateBenchmarkVersionAgentMappingsResponse",
+  "fields": [
+   {
+    "json": "mappings",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmarks_api_service.ApiBenchmarkVersionAgentMapping'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "benchmarks.BenchmarksApiService/DeleteBenchmarkVersionAgentMappings": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "DeleteBenchmarkVersionAgentMappings",
+  "py_fn": "delete_benchmark_version_agent_mappings",
+  "request_class": "ApiDeleteBenchmarkVersionAgentMappingsRequest",
+  "response_class": "ApiDeleteBenchmarkVersionAgentMappingsResponse",
+  "fields": [
+   {
+    "json": "mappings",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmarks_api_service.ApiBenchmarkVersionAgentMapping'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "benchmarks.BenchmarksApiService/ListBenchmarkVersionAgentMappings": {
+  "service": "benchmarks.BenchmarksApiService",
+  "method": "ListBenchmarkVersionAgentMappings",
+  "py_fn": "list_benchmark_version_agent_mappings",
+  "request_class": "ApiListBenchmarkVersionAgentMappingsRequest",
+  "response_class": "ApiListBenchmarkVersionAgentMappingsResponse",
+  "fields": [
+   {
+    "json": "filter",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_service.ListBenchmarkVersionAgentMappingsFilter'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/CreateBenchmarkTask": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "CreateBenchmarkTask",
+  "py_fn": "create_benchmark_task",
+  "request_class": "ApiCreateBenchmarkTaskRequest",
+  "response_class": "ApiBenchmarkTask",
+  "fields": [
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "text",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "options",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_types.BenchmarkTaskOptions'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "definition",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_tasks_api_service.BenchmarkTaskDefinition'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "benchmarks.BenchmarkTasksApiService/BatchScheduleBenchmarkTaskRuns": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "BatchScheduleBenchmarkTaskRuns",
+  "py_fn": "batch_schedule_benchmark_task_runs",
+  "request_class": "ApiBatchScheduleBenchmarkTaskRunsRequest",
+  "response_class": "ApiBatchScheduleBenchmarkTaskRunsResponse",
+  "fields": [
+   {
+    "json": "taskSlugs",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_tasks_api_service.ApiBenchmarkTaskSlug'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelVersionSlugs",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "benchmarks.BenchmarkTasksApiService/ListBenchmarkTasks": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "ListBenchmarkTasks",
+  "py_fn": "list_benchmark_tasks",
+  "request_class": "ApiListBenchmarkTasksRequest",
+  "response_class": "ApiListBenchmarkTasksResponse",
+  "fields": [
+   {
+    "json": "statusFilter",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "regexFilter",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/GetBenchmarkTask": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "GetBenchmarkTask",
+  "py_fn": "get_benchmark_task",
+  "request_class": "ApiGetBenchmarkTaskRequest",
+  "response_class": "ApiBenchmarkTask",
+  "fields": [
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_tasks_api_service.ApiBenchmarkTaskSlug'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/ListBenchmarkTaskRuns": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "ListBenchmarkTaskRuns",
+  "py_fn": "list_benchmark_task_runs",
+  "request_class": "ApiListBenchmarkTaskRunsRequest",
+  "response_class": "ApiListBenchmarkTaskRunsResponse",
+  "fields": [
+   {
+    "json": "taskSlug",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_tasks_api_service.ApiBenchmarkTaskSlug'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelVersionSlugs",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/DownloadBenchmarkTaskRunOutput": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "DownloadBenchmarkTaskRunOutput",
+  "py_fn": "download_benchmark_task_run_output",
+  "request_class": "ApiDownloadBenchmarkTaskRunOutputRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "runId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "includeSource",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/GetBenchmarkTaskRunLogs": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "GetBenchmarkTaskRunLogs",
+  "py_fn": "get_benchmark_task_run_logs",
+  "request_class": "ApiGetBenchmarkTaskRunLogsRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "runId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/GetBenchmarkTaskQuota": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "GetBenchmarkTaskQuota",
+  "py_fn": "get_benchmark_task_quota",
+  "request_class": "ApiGetBenchmarkTaskQuotaRequest",
+  "response_class": "ApiGetBenchmarkTaskQuotaResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "benchmarks.BenchmarkTasksApiService/PublishBenchmarkTask": {
+  "service": "benchmarks.BenchmarkTasksApiService",
+  "method": "PublishBenchmarkTask",
+  "py_fn": "publish_benchmark_task",
+  "request_class": "ApiPublishBenchmarkTaskRequest",
+  "response_class": "ApiBenchmarkTask",
+  "fields": [
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'kagglesdk.benchmarks.types.benchmark_tasks_api_service.ApiBenchmarkTaskSlug'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "publishBackingNotebook",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "blobs.BlobApiService/StartBlobUpload": {
+  "service": "blobs.BlobApiService",
+  "method": "StartBlobUpload",
+  "py_fn": "start_blob_upload",
+  "request_class": "ApiStartBlobUploadRequest",
+  "response_class": "ApiStartBlobUploadResponse",
+  "fields": [
+   {
+    "json": "type",
+    "wire": "",
+    "type": "<enum 'ApiBlobType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "name",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "contentType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "contentLength",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "lastModifiedEpochSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/ListCompetitions": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListCompetitions",
+  "py_fn": "list_competitions",
+  "request_class": "ApiListCompetitionsRequest",
+  "response_class": "ApiListCompetitionsResponse",
+  "fields": [
+   {
+    "json": "group",
+    "wire": "",
+    "type": "<enum 'CompetitionListTab'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "category",
+    "wire": "",
+    "type": "<enum 'HostSegment'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'CompetitionSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "search",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/CreateCompetition": {
+  "service": "competitions.CompetitionApiService",
+  "method": "CreateCompetition",
+  "py_fn": "create_competition",
+  "request_class": "ApiCreateCompetitionRequest",
+  "response_class": "ApiCreateCompetitionResponse",
+  "fields": [
+   {
+    "json": "title",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "briefDescription",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "privacy",
+    "wire": "",
+    "type": "<enum 'CompetitionPrivacy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "cloneCompetitionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "disableKernels",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "restrictLinkToEmailList",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "licenseId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "organizationId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "cloneExcludeCompetitionData",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "clonePageNames",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "reward",
+    "wire": "",
+    "type": "<class 'kagglesdk.competitions.types.competition.Reward'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "hackathon",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "numPrizes",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/ListSubmissions": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListSubmissions",
+  "py_fn": "list_submissions",
+  "request_class": "ApiListSubmissionsRequest",
+  "response_class": "ApiListSubmissionsResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'SubmissionSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "group",
+    "wire": "",
+    "type": "<enum 'SubmissionGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListTeamPublicSubmissions": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListTeamPublicSubmissions",
+  "py_fn": "list_team_public_submissions",
+  "request_class": "ApiListTeamPublicSubmissionsRequest",
+  "response_class": "ApiListTeamPublicSubmissionsResponse",
+  "fields": [
+   {
+    "json": "teamId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListDataFiles": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListDataFiles",
+  "py_fn": "list_data_files",
+  "request_class": "ApiListDataFilesRequest",
+  "response_class": "ApiListDataFilesResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListDataTreeFiles": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListDataTreeFiles",
+  "py_fn": "list_data_tree_files",
+  "request_class": "ApiListDataTreeFilesRequest",
+  "response_class": "ApiDirectoryContent",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "path",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetLeaderboard": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetLeaderboard",
+  "py_fn": "get_leaderboard",
+  "request_class": "ApiGetLeaderboardRequest",
+  "response_class": "ApiGetLeaderboardResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "overridePublic",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/DownloadLeaderboard": {
+  "service": "competitions.CompetitionApiService",
+  "method": "DownloadLeaderboard",
+  "py_fn": "download_leaderboard",
+  "request_class": "ApiDownloadLeaderboardRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/CreateSubmission": {
+  "service": "competitions.CompetitionApiService",
+  "method": "CreateSubmission",
+  "py_fn": "create_submission",
+  "request_class": "ApiCreateSubmissionRequest",
+  "response_class": "ApiCreateSubmissionResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "blobFileTokens",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "submissionDescription",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "benchmarkModelVersionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sandbox",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/CreateCodeSubmission": {
+  "service": "competitions.CompetitionApiService",
+  "method": "CreateCodeSubmission",
+  "py_fn": "create_code_submission",
+  "request_class": "ApiCreateCodeSubmissionRequest",
+  "response_class": "ApiCreateCodeSubmissionResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelOwner",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelVersion",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "submissionDescription",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetSubmission": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetSubmission",
+  "py_fn": "get_submission",
+  "request_class": "ApiGetSubmissionRequest",
+  "response_class": "ApiSubmission",
+  "fields": [
+   {
+    "json": "ref",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/DownloadSubmission": {
+  "service": "competitions.CompetitionApiService",
+  "method": "DownloadSubmission",
+  "py_fn": "download_submission",
+  "request_class": "ApiDownloadSubmissionRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "submissionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetSubmissionLimits": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetSubmissionLimits",
+  "py_fn": "get_submission_limits",
+  "request_class": "ApiGetSubmissionLimitsRequest",
+  "response_class": "ApiSubmissionLimits",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/StartSubmissionUpload": {
+  "service": "competitions.CompetitionApiService",
+  "method": "StartSubmissionUpload",
+  "py_fn": "start_submission_upload",
+  "request_class": "ApiStartSubmissionUploadRequest",
+  "response_class": "ApiStartSubmissionUploadResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "contentLength",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "lastModifiedEpochSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/DownloadDataFiles": {
+  "service": "competitions.CompetitionApiService",
+  "method": "DownloadDataFiles",
+  "py_fn": "download_data_files",
+  "request_class": "ApiDownloadDataFilesRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/DownloadDataFile": {
+  "service": "competitions.CompetitionApiService",
+  "method": "DownloadDataFile",
+  "py_fn": "download_data_file",
+  "request_class": "ApiDownloadDataFileRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetCompetition": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetCompetition",
+  "py_fn": "get_competition",
+  "request_class": "ApiGetCompetitionRequest",
+  "response_class": "ApiCompetition",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetCompetitionDataFilesSummary": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetCompetitionDataFilesSummary",
+  "py_fn": "get_competition_data_files_summary",
+  "request_class": "ApiGetCompetitionDataFilesSummaryRequest",
+  "response_class": "ApiFilesSummary",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListSubmissionEpisodes": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListSubmissionEpisodes",
+  "py_fn": "list_submission_episodes",
+  "request_class": "ApiListSubmissionEpisodesRequest",
+  "response_class": "ApiListSubmissionEpisodesResponse",
+  "fields": [
+   {
+    "json": "submissionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetEpisodeReplay": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetEpisodeReplay",
+  "py_fn": "get_episode_replay",
+  "request_class": "ApiGetEpisodeReplayRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "episodeId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/GetEpisodeAgentLogs": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetEpisodeAgentLogs",
+  "py_fn": "get_episode_agent_logs",
+  "request_class": "ApiGetEpisodeAgentLogsRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "episodeId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "agentIndex",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListCompetitionPages": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListCompetitionPages",
+  "py_fn": "list_competition_pages",
+  "request_class": "ApiListCompetitionPagesRequest",
+  "response_class": "ApiListCompetitionPagesResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/CreateCompetitionPage": {
+  "service": "competitions.CompetitionApiService",
+  "method": "CreateCompetitionPage",
+  "py_fn": "create_competition_page",
+  "request_class": "ApiCreateCompetitionPageRequest",
+  "response_class": "ApiCompetitionPage",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'kagglesdk.competitions.types.competition_api_service.ApiCompetitionPage'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/UpdateCompetitionPage": {
+  "service": "competitions.CompetitionApiService",
+  "method": "UpdateCompetitionPage",
+  "py_fn": "update_competition_page",
+  "request_class": "ApiUpdateCompetitionPageRequest",
+  "response_class": "ApiCompetitionPage",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'kagglesdk.competitions.types.competition_api_service.ApiCompetitionPage'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "updateMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/UpdateCompetitionSettings": {
+  "service": "competitions.CompetitionApiService",
+  "method": "UpdateCompetitionSettings",
+  "py_fn": "update_competition_settings",
+  "request_class": "ApiUpdateCompetitionSettingsRequest",
+  "response_class": "CompetitionSettings",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "settings",
+    "wire": "",
+    "type": "<class 'kagglesdk.competitions.types.host_service.CompetitionSettings'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "updateMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/GetCompetitionSettings": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetCompetitionSettings",
+  "py_fn": "get_competition_settings",
+  "request_class": "ApiGetCompetitionSettingsRequest",
+  "response_class": "CompetitionSettings",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/CreateCompetitionData": {
+  "service": "competitions.CompetitionApiService",
+  "method": "CreateCompetitionData",
+  "py_fn": "create_competition_data",
+  "request_class": "ApiCreateCompetitionDataRequest",
+  "response_class": "ApiCreateCompetitionDataResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNotes",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "files",
+    "wire": "",
+    "type": "<class 'kagglesdk.competitions.types.competition_api_service.ApiCompetitionDataFile'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionDatabundleType",
+    "wire": "",
+    "type": "<enum 'CompetitionDatabundleType'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "competitions.CompetitionApiService/GetCompetitionSolutionStatus": {
+  "service": "competitions.CompetitionApiService",
+  "method": "GetCompetitionSolutionStatus",
+  "py_fn": "get_competition_solution_status",
+  "request_class": "ApiGetCompetitionSolutionStatusRequest",
+  "response_class": "ApiCompetitionSolutionStatus",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListCompetitionHosts": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListCompetitionHosts",
+  "py_fn": "list_competition_hosts",
+  "request_class": "ApiListCompetitionHostsRequest",
+  "response_class": "ApiListCompetitionHostsResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListCompetitionJudges": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListCompetitionJudges",
+  "py_fn": "list_competition_judges",
+  "request_class": "ApiListCompetitionJudgesRequest",
+  "response_class": "ApiListCompetitionJudgesResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListCompetitionTopics": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListCompetitionTopics",
+  "py_fn": "list_competition_topics",
+  "request_class": "ApiListCompetitionTopicsRequest",
+  "response_class": "ApiListCompetitionTopicsResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.CompetitionApiService/ListTopicMessages": {
+  "service": "competitions.CompetitionApiService",
+  "method": "ListTopicMessages",
+  "py_fn": "list_topic_messages",
+  "request_class": "ApiListTopicMessagesRequest",
+  "response_class": "ApiListTopicMessagesResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "topicId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'CommentListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonApiService/GetHackathonWriteUp": {
+  "service": "competitions.HackathonApiService",
+  "method": "GetHackathonWriteUp",
+  "py_fn": "get_hackathon_write_up",
+  "request_class": "ApiGetHackathonWriteUpRequest",
+  "response_class": "HackathonWriteUp",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "hackathonWriteUpId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonApiService/ListHackathonWriteUps": {
+  "service": "competitions.HackathonApiService",
+  "method": "ListHackathonWriteUps",
+  "py_fn": "list_hackathon_write_ups",
+  "request_class": "ApiListHackathonWriteUpsRequest",
+  "response_class": "ApiListHackathonWriteUpsResponse",
+  "fields": [
+   {
+    "json": "competitionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "teamId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "hackathonTrackIds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "published",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "winner",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "template",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "readMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "hostOrJudge",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonApiService/ListHackathonTracks": {
+  "service": "competitions.HackathonApiService",
+  "method": "ListHackathonTracks",
+  "py_fn": "list_hackathon_tracks",
+  "request_class": "ApiListHackathonTracksRequest",
+  "response_class": "ApiListHackathonTracksResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonApiService/ExportHackathonWriteUpsCsv": {
+  "service": "competitions.HackathonApiService",
+  "method": "ExportHackathonWriteUpsCsv",
+  "py_fn": "export_hackathon_write_ups_csv",
+  "request_class": "ApiExportHackathonWriteUpsCsvRequest",
+  "response_class": "ApiExportHackathonWriteUpsCsvResponse",
+  "fields": [
+   {
+    "json": "competitionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonApiService/GetHackathonOverview": {
+  "service": "competitions.HackathonApiService",
+  "method": "GetHackathonOverview",
+  "py_fn": "get_hackathon_overview",
+  "request_class": "ApiGetHackathonOverviewRequest",
+  "response_class": "ApiGetHackathonOverviewResponse",
+  "fields": [
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "competitions.HackathonService/ExportEnrichedHackathonWriteUpsCsv": {
+  "service": "competitions.HackathonService",
+  "method": "ExportEnrichedHackathonWriteUpsCsv",
+  "py_fn": "export_enriched_hackathon_write_ups_csv",
+  "request_class": "ExportEnrichedHackathonWriteUpsCsvRequest",
+  "response_class": "ExportEnrichedHackathonWriteUpsCsvResponse",
+  "fields": [
+   {
+    "json": "competitionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "cancel",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/ListDatasets": {
+  "service": "datasets.DatasetApiService",
+  "method": "ListDatasets",
+  "py_fn": "list_datasets",
+  "request_class": "ApiListDatasetsRequest",
+  "response_class": "ApiListDatasetsResponse",
+  "fields": [
+   {
+    "json": "group",
+    "wire": "",
+    "type": "<enum 'DatasetSelectionGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'DatasetSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "size",
+    "wire": "",
+    "type": "<enum 'DatasetSizeGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileType",
+    "wire": "",
+    "type": "<enum 'DatasetFileTypeGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "license",
+    "wire": "",
+    "type": "<enum 'DatasetLicenseGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "viewed",
+    "wire": "",
+    "type": "<enum 'DatasetViewedGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "tagIds",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "search",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "user",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "minSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "maxSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/GetDataset": {
+  "service": "datasets.DatasetApiService",
+  "method": "GetDataset",
+  "py_fn": "get_dataset",
+  "request_class": "ApiGetDatasetRequest",
+  "response_class": "ApiDataset",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/ListDatasetFiles": {
+  "service": "datasets.DatasetApiService",
+  "method": "ListDatasetFiles",
+  "py_fn": "list_dataset_files",
+  "request_class": "ApiListDatasetFilesRequest",
+  "response_class": "ApiListDatasetFilesResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetVersionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/ListTreeDatasetFiles": {
+  "service": "datasets.DatasetApiService",
+  "method": "ListTreeDatasetFiles",
+  "py_fn": "list_tree_dataset_files",
+  "request_class": "ApiListTreeDatasetFilesRequest",
+  "response_class": "ApiDirectoryContent",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetVersionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "path",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/GetDatasetMetadata": {
+  "service": "datasets.DatasetApiService",
+  "method": "GetDatasetMetadata",
+  "py_fn": "get_dataset_metadata",
+  "request_class": "ApiGetDatasetMetadataRequest",
+  "response_class": "ApiGetDatasetMetadataResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/UpdateDatasetMetadata": {
+  "service": "datasets.DatasetApiService",
+  "method": "UpdateDatasetMetadata",
+  "py_fn": "update_dataset_metadata",
+  "request_class": "ApiUpdateDatasetMetadataRequest",
+  "response_class": "ApiUpdateDatasetMetadataResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "settings",
+    "wire": "",
+    "type": "<class 'kagglesdk.datasets.types.dataset_types.DatasetSettings'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "settings"
+ },
+ "datasets.DatasetApiService/DownloadDataset": {
+  "service": "datasets.DatasetApiService",
+  "method": "DownloadDataset",
+  "py_fn": "download_dataset",
+  "request_class": "ApiDownloadDatasetRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetVersionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "raw",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "hashLink",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/DownloadDatasetRaw": {
+  "service": "datasets.DatasetApiService",
+  "method": "DownloadDatasetRaw",
+  "py_fn": "download_dataset_raw",
+  "request_class": "ApiDownloadDatasetRawRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetVersionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/CreateDatasetVersion": {
+  "service": "datasets.DatasetApiService",
+  "method": "CreateDatasetVersion",
+  "py_fn": "create_dataset_version",
+  "request_class": "ApiCreateDatasetVersionRequest",
+  "response_class": "ApiCreateDatasetResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "body",
+    "wire": "",
+    "type": "<class 'kagglesdk.datasets.types.dataset_api_service.ApiCreateDatasetVersionRequestBody'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "body"
+ },
+ "datasets.DatasetApiService/CreateDatasetVersionById": {
+  "service": "datasets.DatasetApiService",
+  "method": "CreateDatasetVersionById",
+  "py_fn": "create_dataset_version_by_id",
+  "request_class": "ApiCreateDatasetVersionByIdRequest",
+  "response_class": "ApiCreateDatasetResponse",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "body",
+    "wire": "",
+    "type": "<class 'kagglesdk.datasets.types.dataset_api_service.ApiCreateDatasetVersionRequestBody'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "body"
+ },
+ "datasets.DatasetApiService/CreateDataset": {
+  "service": "datasets.DatasetApiService",
+  "method": "CreateDataset",
+  "py_fn": "create_dataset",
+  "request_class": "ApiCreateDatasetRequest",
+  "response_class": "ApiCreateDatasetResponse",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "title",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "licenseName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "isPrivate",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "files",
+    "wire": "",
+    "type": "<class 'kagglesdk.datasets.types.dataset_api_service.ApiDatasetNewFile'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "subtitle",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "description",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "categoryIds",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "directories",
+    "wire": "",
+    "type": "<class 'kagglesdk.datasets.types.dataset_api_service.ApiUploadDirectoryInfo'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "datasets.DatasetApiService/GetDatasetStatus": {
+  "service": "datasets.DatasetApiService",
+  "method": "GetDatasetStatus",
+  "py_fn": "get_dataset_status",
+  "request_class": "ApiGetDatasetStatusRequest",
+  "response_class": "ApiGetDatasetStatusResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/GetDatasetFilesSummary": {
+  "service": "datasets.DatasetApiService",
+  "method": "GetDatasetFilesSummary",
+  "py_fn": "get_dataset_files_summary",
+  "request_class": "ApiGetDatasetFilesSummaryRequest",
+  "response_class": "ApiFilesSummary",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetVersionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/UploadDatasetFile": {
+  "service": "datasets.DatasetApiService",
+  "method": "UploadDatasetFile",
+  "py_fn": "upload_dataset_file",
+  "request_class": "ApiUploadDatasetFileRequest",
+  "response_class": "ApiUploadDatasetFileResponse",
+  "fields": [
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "contentLength",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "lastModifiedEpochSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "datasets.DatasetApiService/DeleteDataset": {
+  "service": "datasets.DatasetApiService",
+  "method": "DeleteDataset",
+  "py_fn": "delete_dataset",
+  "request_class": "ApiDeleteDatasetRequest",
+  "response_class": "ApiDeleteDatasetResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListForums": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListForums",
+  "py_fn": "list_forums",
+  "request_class": "ApiListForumsRequest",
+  "response_class": "ApiListForumsResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListTopics": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListTopics",
+  "py_fn": "list_topics",
+  "request_class": "ApiListTopicsRequest",
+  "response_class": "ApiListTopicsResponse",
+  "fields": [
+   {
+    "json": "forumSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "searchQuery",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "category",
+    "wire": "",
+    "type": "<enum 'TopicListCategory'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "group",
+    "wire": "",
+    "type": "<enum 'TopicListGroup'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/GetTopic": {
+  "service": "discussions.DiscussionApiService",
+  "method": "GetTopic",
+  "py_fn": "get_topic",
+  "request_class": "ApiGetTopicRequest",
+  "response_class": "ApiGetTopicResponse",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListComments": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListComments",
+  "py_fn": "list_comments",
+  "request_class": "ApiListCommentsRequest",
+  "response_class": "ApiListCommentsResponse",
+  "fields": [
+   {
+    "json": "topicId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListDatasetTopics": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListDatasetTopics",
+  "py_fn": "list_dataset_topics",
+  "request_class": "ApiListDatasetTopicsRequest",
+  "response_class": "ApiListTopicsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "searchQuery",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListModelTopics": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListModelTopics",
+  "py_fn": "list_model_topics",
+  "request_class": "ApiListModelTopicsRequest",
+  "response_class": "ApiListTopicsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "searchQuery",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListBenchmarkTopics": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListBenchmarkTopics",
+  "py_fn": "list_benchmark_topics",
+  "request_class": "ApiListBenchmarkTopicsRequest",
+  "response_class": "ApiListTopicsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "benchmarkSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "searchQuery",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.DiscussionApiService/ListKernelTopics": {
+  "service": "discussions.DiscussionApiService",
+  "method": "ListKernelTopics",
+  "py_fn": "list_kernel_topics",
+  "request_class": "ApiListKernelTopicsRequest",
+  "response_class": "ApiListTopicsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'TopicListSortBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "searchQuery",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "discussions.WriteUpsApiService/GetResolvedWriteUpLinks": {
+  "service": "discussions.WriteUpsApiService",
+  "method": "GetResolvedWriteUpLinks",
+  "py_fn": "get_resolved_write_up_links",
+  "request_class": "ApiGetResolvedWriteUpLinksRequest",
+  "response_class": "ApiGetResolvedWriteUpLinksResponse",
+  "fields": [
+   {
+    "json": "writeUpId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "education.EducationApiService/TrackExerciseInteraction": {
+  "service": "education.EducationApiService",
+  "method": "TrackExerciseInteraction",
+  "py_fn": "track_exercise_interaction",
+  "request_class": "ApiTrackExerciseInteractionRequest",
+  "response_class": "ApiTrackExerciseInteractionResponse",
+  "fields": [
+   {
+    "json": "exceptionClass",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "failureMessage",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "interactionType",
+    "wire": "",
+    "type": "<enum 'LearnExerciseInteractionType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "learnToolsVersion",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "forkParentKernelSessionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "outcomeType",
+    "wire": "",
+    "type": "<enum 'LearnExerciseOutcomeType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "questionId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "questionType",
+    "wire": "",
+    "type": "<enum 'LearnExerciseQuestionType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "trace",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "valueTowardsCompletion",
+    "wire": "",
+    "type": "<class 'float'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "kernels.KernelsApiService/ListKernels": {
+  "service": "kernels.KernelsApiService",
+  "method": "ListKernels",
+  "py_fn": "list_kernels",
+  "request_class": "ApiListKernelsRequest",
+  "response_class": "ApiListKernelsResponse",
+  "fields": [
+   {
+    "json": "competition",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "dataset",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "parentKernel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "group",
+    "wire": "",
+    "type": "<enum 'KernelsListViewType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "language",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "outputType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "search",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'KernelsListSortType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "user",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "page",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/ListKernelFiles": {
+  "service": "kernels.KernelsApiService",
+  "method": "ListKernelFiles",
+  "py_fn": "list_kernel_files",
+  "request_class": "ApiListKernelFilesRequest",
+  "response_class": "ApiListKernelFilesResponse",
+  "fields": [
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionLabel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/GetKernel": {
+  "service": "kernels.KernelsApiService",
+  "method": "GetKernel",
+  "py_fn": "get_kernel",
+  "request_class": "ApiGetKernelRequest",
+  "response_class": "ApiGetKernelResponse",
+  "fields": [
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionLabel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/SaveKernel": {
+  "service": "kernels.KernelsApiService",
+  "method": "SaveKernel",
+  "py_fn": "save_kernel",
+  "request_class": "ApiSaveKernelRequest",
+  "response_class": "ApiSaveKernelResponse",
+  "fields": [
+   {
+    "json": "id",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "newTitle",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "text",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "language",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetDataSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelDataSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionDataSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "categoryIds",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "isPrivate",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "enableGpu",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "enableInternet",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "dockerImagePinningType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelDataSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "enableTpu",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sessionTimeoutSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "priority",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "dockerImage",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelExecutionType",
+    "wire": "",
+    "type": "<enum 'KernelExecutionType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "machineShape",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "kernels.KernelsApiService/ListKernelSessionOutput": {
+  "service": "kernels.KernelsApiService",
+  "method": "ListKernelSessionOutput",
+  "py_fn": "list_kernel_session_output",
+  "request_class": "ApiListKernelSessionOutputRequest",
+  "response_class": "ApiListKernelSessionOutputResponse",
+  "fields": [
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionLabel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/GetKernelSessionStatus": {
+  "service": "kernels.KernelsApiService",
+  "method": "GetKernelSessionStatus",
+  "py_fn": "get_kernel_session_status",
+  "request_class": "ApiGetKernelSessionStatusRequest",
+  "response_class": "ApiGetKernelSessionStatusResponse",
+  "fields": [
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionLabel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/DownloadKernelOutput": {
+  "service": "kernels.KernelsApiService",
+  "method": "DownloadKernelOutput",
+  "py_fn": "download_kernel_output",
+  "request_class": "ApiDownloadKernelOutputRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "filePath",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/DownloadKernelOutputZip": {
+  "service": "kernels.KernelsApiService",
+  "method": "DownloadKernelOutputZip",
+  "py_fn": "download_kernel_output_zip",
+  "request_class": "ApiDownloadKernelOutputZipRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "kernelSessionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/DeleteKernel": {
+  "service": "kernels.KernelsApiService",
+  "method": "DeleteKernel",
+  "py_fn": "delete_kernel",
+  "request_class": "ApiDeleteKernelRequest",
+  "response_class": "ApiDeleteKernelResponse",
+  "fields": [
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/CancelKernelSession": {
+  "service": "kernels.KernelsApiService",
+  "method": "CancelKernelSession",
+  "py_fn": "cancel_kernel_session",
+  "request_class": "ApiCancelKernelSessionRequest",
+  "response_class": "ApiCancelKernelSessionResponse",
+  "fields": [
+   {
+    "json": "kernelSessionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/CreateKernelSession": {
+  "service": "kernels.KernelsApiService",
+  "method": "CreateKernelSession",
+  "py_fn": "create_kernel_session",
+  "request_class": "ApiCreateKernelSessionRequest",
+  "response_class": "Operation",
+  "fields": [
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "language",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "dockerImage",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "machineShape",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "enableInternet",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/GetKernelSessionLogsStream": {
+  "service": "kernels.KernelsApiService",
+  "method": "GetKernelSessionLogsStream",
+  "py_fn": "get_kernel_session_logs_stream",
+  "request_class": "ApiGetKernelSessionLogsStreamRequest",
+  "response_class": "FileDownload",
+  "fields": [
+   {
+    "json": "kernelSessionId",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "waitForLogsUrlSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "userName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionLabel",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "kernels.KernelsApiService/GetAcceleratorQuotaStatistics": {
+  "service": "kernels.KernelsApiService",
+  "method": "GetAcceleratorQuotaStatistics",
+  "py_fn": "get_accelerator_quota_statistics",
+  "request_class": "ApiGetAcceleratorQuotaStatisticsRequest",
+  "response_class": "ApiGetAcceleratorQuotaStatisticsResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "models.ModelApiService/CreateModel": {
+  "service": "models.ModelApiService",
+  "method": "CreateModel",
+  "py_fn": "create_model",
+  "request_class": "ApiCreateModelRequest",
+  "response_class": "ApiCreateModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "slug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "title",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "subtitle",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "isPrivate",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "description",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "publishTime",
+    "wire": "",
+    "type": "<class 'datetime.datetime'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "provenanceSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "models.ModelApiService/CreateModelInstance": {
+  "service": "models.ModelApiService",
+  "method": "CreateModelInstance",
+  "py_fn": "create_model_instance",
+  "request_class": "ApiCreateModelInstanceRequest",
+  "response_class": "ApiCreateModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "body",
+    "wire": "",
+    "type": "<class 'kagglesdk.models.types.model_api_service.ApiCreateModelInstanceRequestBody'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "body"
+ },
+ "models.ModelApiService/CreateModelInstanceVersion": {
+  "service": "models.ModelApiService",
+  "method": "CreateModelInstanceVersion",
+  "py_fn": "create_model_instance_version",
+  "request_class": "ApiCreateModelInstanceVersionRequest",
+  "response_class": "ApiCreateModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "body",
+    "wire": "",
+    "type": "<class 'kagglesdk.models.types.model_api_service.ApiCreateModelInstanceVersionRequestBody'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "body"
+ },
+ "models.ModelApiService/DeleteModel": {
+  "service": "models.ModelApiService",
+  "method": "DeleteModel",
+  "py_fn": "delete_model",
+  "request_class": "ApiDeleteModelRequest",
+  "response_class": "ApiDeleteModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/DeleteModelInstance": {
+  "service": "models.ModelApiService",
+  "method": "DeleteModelInstance",
+  "py_fn": "delete_model_instance",
+  "request_class": "ApiDeleteModelInstanceRequest",
+  "response_class": "ApiDeleteModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/DeleteModelInstanceVersion": {
+  "service": "models.ModelApiService",
+  "method": "DeleteModelInstanceVersion",
+  "py_fn": "delete_model_instance_version",
+  "request_class": "ApiDeleteModelInstanceVersionRequest",
+  "response_class": "ApiDeleteModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/GetModel": {
+  "service": "models.ModelApiService",
+  "method": "GetModel",
+  "py_fn": "get_model",
+  "request_class": "ApiGetModelRequest",
+  "response_class": "ApiModel",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/GetModelInstance": {
+  "service": "models.ModelApiService",
+  "method": "GetModelInstance",
+  "py_fn": "get_model_instance",
+  "request_class": "ApiGetModelInstanceRequest",
+  "response_class": "ApiModelInstance",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/DownloadModelInstanceVersion": {
+  "service": "models.ModelApiService",
+  "method": "DownloadModelInstanceVersion",
+  "py_fn": "download_model_instance_version",
+  "request_class": "ApiDownloadModelInstanceVersionRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "path",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/ListModels": {
+  "service": "models.ModelApiService",
+  "method": "ListModels",
+  "py_fn": "list_models",
+  "request_class": "ApiListModelsRequest",
+  "response_class": "ApiListModelsResponse",
+  "fields": [
+   {
+    "json": "search",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "sortBy",
+    "wire": "",
+    "type": "<enum 'ListModelsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "owner",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "onlyVertexModels",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/ListModelInstances": {
+  "service": "models.ModelApiService",
+  "method": "ListModelInstances",
+  "py_fn": "list_model_instances",
+  "request_class": "ApiListModelInstancesRequest",
+  "response_class": "ApiListModelInstancesResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/ListModelInstanceVersions": {
+  "service": "models.ModelApiService",
+  "method": "ListModelInstanceVersions",
+  "py_fn": "list_model_instance_versions",
+  "request_class": "ApiListModelInstanceVersionsRequest",
+  "response_class": "ApiListModelInstanceVersionsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/ListModelInstanceVersionFiles": {
+  "service": "models.ModelApiService",
+  "method": "ListModelInstanceVersionFiles",
+  "py_fn": "list_model_instance_version_files",
+  "request_class": "ApiListModelInstanceVersionFilesRequest",
+  "response_class": "ApiListModelInstanceVersionFilesResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "versionNumber",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/UpdateModel": {
+  "service": "models.ModelApiService",
+  "method": "UpdateModel",
+  "py_fn": "update_model",
+  "request_class": "ApiUpdateModelRequest",
+  "response_class": "ApiUpdateModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "title",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "subtitle",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "isPrivate",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "description",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "publishTime",
+    "wire": "",
+    "type": "<class 'datetime.datetime'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "provenanceSources",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "updateMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "models.ModelApiService/UpdateModelInstance": {
+  "service": "models.ModelApiService",
+  "method": "UpdateModelInstance",
+  "py_fn": "update_model_instance",
+  "request_class": "ApiUpdateModelInstanceRequest",
+  "response_class": "ApiUpdateModelResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "framework",
+    "wire": "",
+    "type": "<enum 'ModelFramework'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "instanceSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "overview",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "usage",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "fineTunable",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "trainingData",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "updateMask",
+    "wire": "",
+    "type": "<class 'google.protobuf.field_mask_pb2.FieldMask'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "licenseName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelInstanceType",
+    "wire": "",
+    "type": "<enum 'ModelInstanceType'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "baseModelInstance",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "externalBaseModelUrl",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "models.ModelApiService/UploadModelFile": {
+  "service": "models.ModelApiService",
+  "method": "UploadModelFile",
+  "py_fn": "upload_model_file",
+  "request_class": "ApiUploadModelFileRequest",
+  "response_class": "ApiUploadModelFileResponse",
+  "fields": [
+   {
+    "json": "fileName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "contentLength",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "lastModifiedEpochSeconds",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelApiService/CreateModelSigningToken": {
+  "service": "models.ModelApiService",
+  "method": "CreateModelSigningToken",
+  "py_fn": "create_model_signing_token",
+  "request_class": "CreateModelSigningTokenRequest",
+  "response_class": "CreateModelSigningTokenResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "models.ModelApiService/WellKnowEndpoint": {
+  "service": "models.ModelApiService",
+  "method": "WellKnowEndpoint",
+  "py_fn": "well_know_endpoint",
+  "request_class": "WellKnowEndpointRequest",
+  "response_class": "WellKnowEndpointResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "models.ModelApiService/Keys": {
+  "service": "models.ModelApiService",
+  "method": "Keys",
+  "py_fn": "keys",
+  "request_class": "KeysRequest",
+  "response_class": "KeysResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "models.ModelApiService/ListModelGatingUserConsents": {
+  "service": "models.ModelApiService",
+  "method": "ListModelGatingUserConsents",
+  "py_fn": "list_model_gating_user_consents",
+  "request_class": "ApiListModelGatingUserConsentsRequest",
+  "response_class": "ApiListModelGatingUserConsentsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "reviewStatus",
+    "wire": "",
+    "type": "<enum 'GatingAgreementRequestsReviewStatus'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "isUserRequestDataExpired",
+    "wire": "",
+    "type": "<class 'bool'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "models.ModelProxyApiService/GetModelProxyQuotas": {
+  "service": "models.ModelProxyApiService",
+  "method": "GetModelProxyQuotas",
+  "py_fn": "get_model_proxy_quotas",
+  "request_class": "ApiGetModelProxyQuotasRequest",
+  "response_class": "ApiGetModelProxyQuotasResponse",
+  "fields": [],
+  "body_fields": null
+ },
+ "models.ModelProxyApiService/CreateDefaultModelProxyToken": {
+  "service": "models.ModelProxyApiService",
+  "method": "CreateDefaultModelProxyToken",
+  "py_fn": "create_default_model_proxy_token",
+  "request_class": "ApiCreateDefaultModelProxyTokenRequest",
+  "response_class": "ApiCreateDefaultModelProxyTokenResponse",
+  "fields": [],
+  "body_fields": "*"
+ },
+ "models.ModelService/GetModelMetrics": {
+  "service": "models.ModelService",
+  "method": "GetModelMetrics",
+  "py_fn": "get_model_metrics",
+  "request_class": "GetModelMetricsRequest",
+  "response_class": "GetModelMetricsResponse",
+  "fields": [
+   {
+    "json": "ownerSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "startTime",
+    "wire": "",
+    "type": "<class 'datetime.datetime'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "search.SearchApiService/ListEntities": {
+  "service": "search.SearchApiService",
+  "method": "ListEntities",
+  "py_fn": "list_entities",
+  "request_class": "ListEntitiesRequest",
+  "response_class": "ListEntitiesResponse",
+  "fields": [
+   {
+    "json": "filters",
+    "wire": "",
+    "type": "<class 'kagglesdk.search.types.search_api_service.ListEntitiesFilters'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "canonicalOrderBy",
+    "wire": "",
+    "type": "<enum 'ListSearchContentOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "competitionsOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchCompetitionsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "datasetsOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchDatasetsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "kernelsOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchKernelsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "modelsOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchModelsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "discussionsOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchDiscussionsOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "usersOrderBy",
+    "wire": "",
+    "type": "<enum 'SearchUsersOrderBy'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "security.IamService/GetIamPolicy": {
+  "service": "security.IamService",
+  "method": "GetIamPolicy",
+  "py_fn": "get_iam_policy",
+  "request_class": "GetIamPolicyRequest",
+  "response_class": "IamPolicy",
+  "fields": [
+   {
+    "json": "resourceId",
+    "wire": "",
+    "type": "<class 'kagglesdk.security.types.security_types.KaggleResourceId'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "security.IamService/SetIamPolicy": {
+  "service": "security.IamService",
+  "method": "SetIamPolicy",
+  "py_fn": "set_iam_policy",
+  "request_class": "SetIamPolicyRequest",
+  "response_class": "IamPolicy",
+  "fields": [
+   {
+    "json": "resourceId",
+    "wire": "",
+    "type": "<class 'kagglesdk.security.types.security_types.KaggleResourceId'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "policy",
+    "wire": "",
+    "type": "<class 'kagglesdk.security.types.iam_service.IamPolicy'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "security.OAuthService/StartOAuthFlow": {
+  "service": "security.OAuthService",
+  "method": "StartOAuthFlow",
+  "py_fn": "start_oauth_flow",
+  "request_class": "StartOAuthFlowRequest",
+  "response_class": "HttpRedirect",
+  "fields": [
+   {
+    "json": "clientId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "redirectUri",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "scope",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "state",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "codeChallenge",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "codeChallengeMethod",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "responseType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "responseMode",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "resource",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "security.OAuthService/ExchangeOAuthToken": {
+  "service": "security.OAuthService",
+  "method": "ExchangeOAuthToken",
+  "py_fn": "exchange_oauth_token",
+  "request_class": "ExchangeOAuthTokenRequest",
+  "response_class": "ExchangeOAuthTokenResponse",
+  "fields": [
+   {
+    "json": "code",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "codeVerifier",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "grantType",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "clientId",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "redirectUri",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "resource",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "refreshToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "security.OAuthService/IntrospectToken": {
+  "service": "security.OAuthService",
+  "method": "IntrospectToken",
+  "py_fn": "introspect_token",
+  "request_class": "IntrospectTokenRequest",
+  "response_class": "IntrospectTokenResponse",
+  "fields": [
+   {
+    "json": "token",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "security.OAuthService/RegisterOAuthClient": {
+  "service": "security.OAuthService",
+  "method": "RegisterOAuthClient",
+  "py_fn": "register_oauth_client",
+  "request_class": "RegisterOAuthClientRequest",
+  "response_class": "RegisterOAuthClientResponse",
+  "fields": [
+   {
+    "json": "clientName",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "redirectUris",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "grantTypes",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "tokenEndpointAuthMethod",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "scope",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "codeChallengeMethod",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "users.AccountService/GenerateAccessToken": {
+  "service": "users.AccountService",
+  "method": "GenerateAccessToken",
+  "py_fn": "generate_access_token",
+  "request_class": "GenerateAccessTokenRequest",
+  "response_class": "GenerateAccessTokenResponse",
+  "fields": [
+   {
+    "json": "refreshToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "apiVersion",
+    "wire": "",
+    "type": "<enum 'ApiVersion'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "expirationDuration",
+    "wire": "",
+    "type": "<class 'datetime.timedelta'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "authorizationContext",
+    "wire": "",
+    "type": "<class 'kagglesdk.users.types.account_service.AuthorizationContext'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "authorizationScopes",
+    "wire": "",
+    "type": "<class 'kagglesdk.security.types.authentication.AuthorizationScope'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": "*"
+ },
+ "users.GroupApiService/ListUserManagedGroupMemberships": {
+  "service": "users.GroupApiService",
+  "method": "ListUserManagedGroupMemberships",
+  "py_fn": "list_user_managed_group_memberships",
+  "request_class": "ApiListUserManagedGroupMembershipsRequest",
+  "response_class": "ApiListUserManagedGroupMembershipsResponse",
+  "fields": [
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "groupSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ },
+ "users.GroupApiService/ListSynchronizedGroupMemberships": {
+  "service": "users.GroupApiService",
+  "method": "ListSynchronizedGroupMemberships",
+  "py_fn": "list_synchronized_group_memberships",
+  "request_class": "ApiListSynchronizedGroupMembershipsRequest",
+  "response_class": "ApiListSynchronizedGroupMembershipsResponse",
+  "fields": [
+   {
+    "json": "pageSize",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "pageToken",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "skip",
+    "wire": "",
+    "type": "<class 'int'>",
+    "repeated": false,
+    "optional": false
+   },
+   {
+    "json": "groupSlug",
+    "wire": "",
+    "type": "<class 'str'>",
+    "repeated": false,
+    "optional": false
+   }
+  ],
+  "body_fields": null
+ }
+}

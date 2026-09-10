@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+.env
+.env.local
+kaggle-downloads/
+.kaggle-mcp/
+*.tsbuildinfo
+.DS_Store
+test/tmp/
+
+*.log
+*.tap
+args*.json
+kaggle-downloads/
+

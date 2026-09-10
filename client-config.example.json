@@ -1,0 +1,30 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/mcp.json.schema.json",
+  "mcpServers": {
+    "kaggle": {
+      "command": "kaggle-mcp",
+      "args": [],
+      "env": {
+        "KAGGLE_MCP_TOOLSETS": "all",
+        "KAGGLE_MCP_DOWNLOAD_DIR": "./kaggle-downloads",
+        "KAGGLE_MCP_CONNECT_TIMEOUT_MS": "30000"
+      }
+    },
+    "kaggle-sources": {
+      "comment": "Alternative: run from a checkout without npm link. Point `cwd` at this folder.",
+      "command": "node",
+      "args": ["dist/index.js"],
+      "env": {
+        "KAGGLE_MCP_TOOLSETS": "core"
+      }
+    },
+    "kaggle-http": {
+      "comment": "Start with: kaggle-mcp serve --transport http --port 7777 (KAGGLE_MCP_HTTP_TOKEN required)",
+      "type": "http",
+      "url": "http://127.0.0.1:7777/mcp",
+      "headers": {
+        "Authorization": "Bearer ${KAGGLE_MCP_HTTP_TOKEN}"
+      }
+    }
+  }
+}
