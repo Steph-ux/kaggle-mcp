@@ -191,23 +191,38 @@ async function main(): Promise<number> {
 
   if (cmd === "tools") {
     const { buildTools, domainsForToolsets } = await import("./tools/registry.js");
+    const { buildDomainTools } = await import("./tools/domains.js");
     const { CUSTOM_TOOLS } = await import("./tools/custom.js");
-    const gen = buildTools({ reserved: new Set(CUSTOM_TOOLS.map((t) => t.name)) });
-    // Same rule the server applies, so this count cannot drift from tools/list again.
-    const wanted = new Set([...domainsForToolsets(process.env.KAGGLE_MCP_TOOLSETS ?? "all"), "core"]);
-    const customs = CUSTOM_TOOLS.filter((t) => !t.domain || wanted.has(t.domain) || wanted.has("all"));
     const needle = (values.filter as string | undefined)?.toLowerCase();
-    for (const t of gen) {
-      if (needle && !(t.name + t.rpc + t.description).toLowerCase().includes(needle)) continue;
-      process.stdout.write(`${t.name.padEnd(52)} ${t.rpc}${t.binary ? "  [file]" : ""}\n`);
+    const flat = buildTools({ reserved: new Set(CUSTOM_TOOLS.map((c) => c.name)) });
+    const mode = (process.env.KAGGLE_MCP_TOOL_MODE ?? "grouped").toLowerCase();
+
+    if (mode === "full") {
+      for (const t of flat) {
+        if (needle && !(t.name + t.rpc + t.description).toLowerCase().includes(needle)) continue;
+        process.stdout.write(`${t.name.padEnd(52)} ${t.rpc}${t.binary ? "  [file]" : ""}\n`);
+      }
+      for (const c of CUSTOM_TOOLS) {
+        if (needle && !(c.name + c.description).toLowerCase().includes(needle)) continue;
+        process.stdout.write(`${c.name.padEnd(52)} ${c.domain ?? "core"} (orchestration)\n`);
+      }
+      process.stdout.write(`\nfull mode: ${flat.length} generated + ${CUSTOM_TOOLS.length} orchestration = ${flat.length + CUSTOM_TOOLS.length} tools.\n`);
+      return 0;
     }
-    process.stdout.write(`\n— hand-written orchestration tools —\n`);
-    for (const t of customs) {
-      if (needle && !(t.name + t.description).toLowerCase().includes(needle)) continue;
-      process.stdout.write(`${t.name.padEnd(52)} ${t.domain ?? "core"}\n`);
+
+    const domains = buildDomainTools(flat, new Set(domainsForToolsets(process.env.KAGGLE_MCP_TOOLSETS ?? "all")));
+    for (const d of domains) {
+      if (needle && !(d.name + d.description).toLowerCase().includes(needle)) continue;
+      process.stdout.write(`${d.name.padEnd(22)} ${String(d.actions.length).padStart(3)} actions   ${d.description.split("\n")[0]}\n`);
+      if (needle) {
+        for (const a of d.actions) if ((a.action + a.description).toLowerCase().includes(needle)) {
+          process.stdout.write(`    · ${a.action.padEnd(30)} ${a.rpc ?? a.custom}\n`);
+        }
+      }
     }
-    // The MCP surface is generated + custom; reporting only one half understated it by 17.
-    process.stdout.write(`\n${gen.length} generated + ${customs.length} orchestration = ${gen.length + customs.length} tools exposed via MCP.\n`);
+    process.stdout.write(`${"kaggle_advanced".padEnd(22)}   4 actions   raw rpc · describe · list_rpc · list_enums\n`);
+    process.stdout.write(`\ngrouped mode: ${domains.length + 1} tools over ${flat.length} Kaggle RPC methods + ${CUSTOM_TOOLS.length} multi-step flows.\n`);
+    process.stdout.write(`set KAGGLE_MCP_TOOL_MODE=full for one tool per method (same behaviour, ~2.4x more prompt).\n`);
     return 0;
   }
 

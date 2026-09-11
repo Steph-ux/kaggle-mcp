@@ -122,7 +122,78 @@ Par défaut il écoute sur `127.0.0.1` : ne l'expose pas sans token.
 | `KAGGLE_MCP_HTTP_TOKEN` | — | Protège le transport HTTP |
 | `KAGGLE_MCP_MAX_TEXT_BYTES` | `400000` | Au-delà : réponse tronquée + invitation à télécharger |
 
+## Surface d'outils : 10 par défaut, 150 si tu préfères
+
+Par défaut le serveur expose **10 tools** regroupés par domaine. Un appel prend la forme
+`{ "action": "<nom>", "params": { … } }` (la forme aplatie `{"action":"list","pageSize":20}`
+fonctionne aussi, parce que les agents l'écrivent tout le temps) :
+
+```json
+{ "action": "list",      "params": { "group": "public", "sortBy": "votes", "pageSize": 20 } }
+{ "action": "download_file", "params": { "competitionName": "titanic", "fileName": "test.csv", "downloadDir": "." } }
+```
+
+| Tool | Actions | Contenu |
+|---|---|---|
+| `kaggle_datasets` | 13 | list, get, files, files_tree, files_summary, metadata, status, download, create, version_create, **upload** (dossier local), delete |
+| `kaggle_competitions` | 39 | list, get, files, download_file/files, leaderboard(+download), submissions, **submit_file**, submit_kernel, limits, pages, hosts, judges, topics, episodes, hackathon |
+| `kaggle_kernels` | 16 | list, get, files, **push_file**, **pull_source**, sessions (create/cancel/status/logs), outputs, quota |
+| `kaggle_models` | 21 | list, get, instances, versions, files, download, create/update/delete, consents, proxy, metrics, **upload** |
+| `kaggle_discussions` | 8 | forums, topics (+par dataset/notebook/modèle/benchmark), topic, comments |
+| `kaggle_search` | 2 | **entities** (recherche cross-objets), raw ListEntities |
+| `kaggle_auth` | 12 | **login**, login_complete, refresh, logout, status, whoami, **permissions**, discover, + les 4 RPC OAuth |
+| `kaggle_platform` | 6 | IAM (partage), groupes/memberships, blob upload, opérations longues |
+| `kaggle_agentarena` | 32 | agents, harnesses, benchmark tasks, runs, leaderboards |
+| `kaggle_advanced` | 4 | `rpc` (les 143 méthodes), `describe`, `list_rpc`, `list_enums` |
+
+**Rien n'est perdu** : 133 des 143 méthodes sont des actions nommées ; les 10 restantes sont les
+méthodes dépréciées/internes (`UploadDatasetFile`, `DownloadDatasetRaw`, `Keys`, `WellKnowEndpoint`,
+`tokens/revoke`, la télémétrie `education`, l'inbox admin, `CreateDatasetVersionById`,
+`DownloadDataset` — remplacé par l'action `download`, `GetResolvedWriteUpLinks`), toutes
+accessibles via `kaggle_advanced { action: "rpc" }`. C'est vérifié en continu par
+`test/unit/grouped.test.ts` (rapport de couverture + aucun doublon).
+
+Gain de contexte : ~15 Ko de descriptions + 10 schémas, contre ~24 Ko + 150 schémas.
+
+```bash
+KAGGLE_MCP_TOOL_MODE=full kaggle-mcp      # un tool par méthode, si ton client les gère bien
+kaggle-mcp tools                          # la surface du mode courant
+kaggle-mcp tools --filter leaderboard     # cherche une action par mot-clé
+```
+
+### Découvrir sans schéma par tool
+
+Un appel refusé dit exactement quoi est accepté, et l'échappatoire est documentée dans le message :
+
+```json
+{ "error": "unknown parameter \"nope\" (accepted: group, sortBy, size, …)",
+  "hint":  "Parameters for …: group:enum:DatasetSelectionGroup, …. Full contract (incl. every
+            enum value): kaggle_advanced { \"action\": \"describe\", \"params\": { \"rpc\": \"…\" } }" }
+```
+
+`describe` accepte un nom de tool (retourne **toutes** ses actions, leurs paramètres, leurs
+valeurs d'enum et leurs champs requis) ou un `"<Service>.<ApiService>/<Method>"`. Les enums sont
+aussi tolérants au wire qu'en mode plat : `"public"` → `DATASET_SELECTION_GROUP_PUBLIC`,
+et une valeur réellement invalide est **rejetée localement avec la liste des valeurs**.
+
 ## Ce que le serveur sait faire
+
+- **Datasets** — list/search, get, files (plat + arbre), summary, metadata get/update, status,
+  download (zip ou fichier), delete, et `upload` : dossier local → blobs → version.
+- **Compétitions** — list, get, files (+arbre, summary), download file/all, leaderboard (+CSV),
+  submissions (list/get/download/limits), `submit_file` (upload + PUT + create + suivi),
+  `submit_kernel`, pages/hosts/judges/topics/episodes, settings (hôte).
+- **Notebooks** — list/search, get/pull, files, output list/download/zip, `push` (+ `push_file`
+  depuis un `.ipynb`/`.py` local avec run distant optionnel), sessions, quota GPU/TPU.
+- **Modèles** — list/get, instances, versions, files, download, create/update/delete, consents,
+  proxy (token + quota), métriques, `upload`.
+- **Discussions / recherche / partage** — forums, topics, comments, topics par ressource,
+  recherche cross-objets, IAM `get/set` (partage), groupes synchronisés.
+- **Auth & diagnostic** — login OAuth2 (démarrage + parachèvement par code), refresh, logout,
+  identité, quota, **matrice de permissions live**, RPC brute, discovery.
+
+Ressources exposées : `kaggle://catalog/rpc`, `kaggle://catalog/enums`, `kaggle://auth/status`,
+`kaggle://docs/permissions`. Prompt : `kaggle-competition-starter`.
 
 - **Datasets** — list/search, get, files (plat + arbre), summary, metadata get/update, status,
   download (zip ou fichier), delete, et `kaggle_datasets_upload` : dossier local → blobs → version.
@@ -142,6 +213,16 @@ Ressources exposées : `kaggle://catalog/rpc`, `kaggle://catalog/enums`, `kaggle
 Prompt : `kaggle-competition-starter`.
 
 ## Choix techniques non négociables (et pourquoi)
+
+0. **10 tools regroupés par défaut, pas 150.** Un agent n'a presque jamais besoin de plus de deux
+   domaines par tâche, et 150 schémas JSON coûtent ~24 Ko de prompt pour rien. Le mode groupé garde
+   le même code d'exécution : `{ action, params }` est résolu par le même dispatcher, et la
+   validation des paramètres vient du catalogue généré (donc un champ inventé, un mauvais type ou un
+   enum invalide est rejeté **localement** avec les valeurs acceptées — ce que le mode plat ne
+   faisait pas : il transmettait le champ inconnu à Kaggle).
+   `KAGGLE_MCP_TOOL_MODE=full` rend la surface plate si ton client route par nom d'outil.
+   La couverture est vérifiée en continu (`test/unit/grouped.test.ts`) : un lint de regroupement a
+   fait disparaître les 143 RPC une fois, et seule l'assertion de couverture l'a attrapé.
 
 1. **Pas de `fetch()` global.** Le connecteur d'undici impose un timeout de connexion **fixe de 10 s**,
    non configurable. Sur les liens lents/VPN (handshakes TLS mesurés ici entre 10 et 22 s), *tous* les appels

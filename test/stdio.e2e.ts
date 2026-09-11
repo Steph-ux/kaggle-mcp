@@ -13,6 +13,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -136,30 +138,46 @@ let client: StdioClient;
 
 test("initialize advertises identity, capabilities and agent instructions", async () => {
   const tools = await client.request("tools/list");
-  assert.ok(Array.isArray(tools.tools) && tools.tools.length > 100, `expected 100+ tools, got ${tools.tools?.length}`);
+  assert.ok(Array.isArray(tools.tools) && tools.tools.length > 0, "server must expose tools");
+  assert.ok(tools.tools.length <= 10, `grouped mode must stay at <=10 tools, got ${tools.tools.length}`);
 });
 
-test("tools/list exposes the Kaggle surface with usable schemas", async () => {
+test("tools/list exposes the grouped surface with discoverable actions", async () => {
   const { tools } = await client.request("tools/list");
   const names = new Set(tools.map((t: { name: string }) => t.name));
   for (const expected of [
-    "kaggle_datasets_list", "kaggle_datasets_files", "kaggle_datasets_upload", "kaggle_datasets_download",
-    "kaggle_competitions_list", "kaggle_competitions_files", "kaggle_competitions_leaderboard",
-    "kaggle_competitions_submit_file", "kaggle_kernels_list", "kaggle_kernels_push", "kaggle_kernels_push_file",
-    "kaggle_models_list", "kaggle_models_upload", "kaggle_search_entities", "kaggle_quota",
-    "kaggle_auth_login", "kaggle_auth_status", "kaggle_auth_refresh", "kaggle_capabilities", "kaggle_rpc",
+    "kaggle_datasets", "kaggle_competitions", "kaggle_kernels", "kaggle_models", "kaggle_discussions",
+    "kaggle_search", "kaggle_auth", "kaggle_platform", "kaggle_agentarena", "kaggle_advanced",
   ]) {
     assert.ok(names.has(expected), `missing tool ${expected}`);
   }
-  const ds = tools.find((t: { name: string }) => t.name === "kaggle_datasets_list");
-  assert.equal(ds.inputSchema.type, "object");
-  const json = JSON.stringify(ds.inputSchema);
-  assert.ok(json.includes("DATASET_SELECTION_GROUP_PUBLIC"), "enum members must reach the client");
-  assert.ok(json.includes("pageSize"));
-  assert.ok(ds.annotations?.readOnlyHint === true, "list tools must be annotated read-only");
-  const del = tools.find((t: { name: string }) => t.name === "kaggle_datasets_delete");
-  assert.equal(del.annotations?.destructiveHint, true, "delete tools must be marked destructive");
-  assert.ok(tools.every((t: { description: string }) => t.description.length > 20), "every tool needs a usable description");
+  for (const t of tools) {
+    assert.deepEqual(Object.keys(t.inputSchema?.properties ?? {}).sort(), ["action", "params"], `${t.name} must take { action, params }`);
+    assert.ok(t.description.length > 60, `${t.name} needs a description an agent can act on`);
+  }
+  const ds = tools.find((t: { name: string }) => t.name === "kaggle_datasets");
+  for (const action of ["list", "get", "files", "download", "upload", "delete"]) {
+    assert.ok(ds.description.includes(action), `kaggle_datasets must document the "${action}" action (no per-action schema otherwise)`);
+  }
+  assert.ok(ds.description.includes("DESTRUCTIVE"), "destructive actions stay flagged after grouping");
+  assert.ok(tools.every((t: { description: string }) => !t.description.includes("undefined")), "no templating leftovers");
+});
+
+test("an unknown action names the tool's real actions", async () => {
+  // Grouped mode declares `action` as an enum, so a typo is refused by input validation with
+  // every accepted value — strictly better than trusting a free-form string to the dispatcher.
+  const res = await client.callTool("kaggle_datasets", { action: "frobnicate" }).catch((e: Error) => ({ text: e.message }));
+  const text = (res as { text?: string }).text ?? client.textOf(res as never);
+  assert.match(text, /Invalid enum value|Unknown action/, text.slice(0, 200));
+  assert.match(text, /list|create|delete/, "the rejection must show real action names");
+});
+
+test("invented parameters are rejected locally, before any Kaggle call", async () => {
+  const res = await client.callTool("kaggle_datasets", { action: "list", params: { totallyMadeUp: 1 } });
+  assert.ok(res.isError);
+  const text = client.textOf(res);
+  assert.match(text, /unknown parameter \\"totallyMadeUp\\"/);
+  assert.match(text, /accepted: .*pageSize/, "the accepted parameter list must come back");
 });
 
 test("resources and prompts are served", async () => {
@@ -184,40 +202,43 @@ test("an unknown tool is refused clearly, without crashing the server", async ()
   const text = (res as { text?: string }).text ?? client.textOf(res as never);
   assert.match(text, /not found/i);
   const after = await client.request("tools/list");
-  assert.ok(after.tools.length > 100, "must still serve after an unknown tool");
+  assert.ok(after.tools.length > 0 && after.tools.length <= 10, "must still serve after an unknown tool");
 });
 
 test("an anonymous session reports clearly instead of pretending to work", async () => {
-  const res = await client.callTool("kaggle_whoami", {});
+  const res = await client.callTool("kaggle_auth", { action: "whoami" });
   const text = client.textOf(res);
   assert.ok(res.isError, "whoami without credentials must be an error result");
-  assert.match(text, /No Kaggle access token|auth login/);
+  assert.match(text, /No Kaggle access token|auth login|anonymous/);
   assert.ok(!/at .*\.ts:\d+/.test(text), "never leak a stack trace into tool output");
 });
 
 test("arguments are validated before any network round-trip", async () => {
-  const res = await client.callTool("kaggle_datasets_get", { ownerSlug: "kaggle" });
+  const res = await client.callTool("kaggle_datasets", { action: "get", params: { ownerSlug: "kaggle" } });
   assert.ok(res.isError, "missing datasetSlug must be rejected");
   assert.match(client.textOf(res), /datasetSlug/, "the error must name the missing field");
 });
 
-test("an unknown RPC is explained with the expected format", async () => {
-  const res = await client.callTool("kaggle_rpc", { rpc: "nope.Nope/Nope", body: {} });
-  assert.ok(res.isError);
-  const text = client.textOf(res);
-  assert.match(text, /Unknown RPC/);
-  assert.match(text, /ApiService/);
+test("kaggle_advanced reaches raw Kaggle methods and contracts", async () => {
+  const bad = await client.callTool("kaggle_advanced", { action: "rpc", params: { rpc: "nope.Nope/Nope" } });
+  assert.ok(bad.isError);
+  assert.match(client.textOf(bad), /Unknown RPC/);
+  const doc = await client.callTool("kaggle_advanced", { action: "describe", params: { tool: "kaggle_datasets" } });
+  assert.ok(!doc.isError, client.textOf(doc));
+  const parsed = JSON.parse(client.textOf(doc));
+  assert.ok(parsed.actions.length >= 10, "describe must enumerate the domain's actions");
+  assert.ok(parsed.actions.some((a: { action: string }) => a.action === "upload"), "orchestration flows must be discoverable too");
 });
 
 test("the server survives failures and keeps answering", async () => {
-  await client.callTool("kaggle_competitions_get", { competitionName: "" }).catch(() => {});
+  await client.callTool("kaggle_competitions", { action: "get", params: { competitionName: "" } }).catch(() => {});
   const before = await client.request("tools/list");
   const after = await client.request("tools/list");
   assert.equal(after.tools.length, before.tools.length);
 });
 
-test("KAGGLE_MCP_TOOLSETS really narrows the generated surface", async () => {
-  const c2 = await StdioClient.start({ KAGGLE_MCP_TOOLSETS: "competitions" });
+test("KAGGLE_MCP_TOOLSETS really narrows the surface", async () => {
+  const c2 = await StdioClient.start({ KAGGLE_MCP_TOOLSETS: "competitions", KAGGLE_MCP_TOOL_MODE: "full" });
   try {
     const { tools } = await c2.request("tools/list");
     const custom = new Set((await import("../src/tools/custom.js")).CUSTOM_TOOLS.map((t) => t.name));
@@ -231,14 +252,26 @@ test("KAGGLE_MCP_TOOLSETS really narrows the generated surface", async () => {
   } finally {
     c2.close();
   }
+  // In grouped mode the same filter must act on the action list, not on the tool list.
+  const c3 = await StdioClient.start({ KAGGLE_MCP_TOOLSETS: "competitions" });
+  try {
+    const { tools } = await c3.request("tools/list");
+    const names = tools.map((t: { name: string }) => t.name);
+    assert.ok(!names.includes("kaggle_datasets"), `datasets must be filtered out, got ${names.join(", ")}`);
+    assert.ok(names.includes("kaggle_competitions") && names.includes("kaggle_advanced"));
+  } finally {
+    c3.close();
+  }
 });
 
 // ---------------------------------------------------------------------- runner
 
 async function main(): Promise<number> {
-  // Anonymous by construction: these checks assert the no-credential behaviour, so a real
-  // KAGGLE_API_TOKEN in the environment must not leak into the child process.
-  client = await StdioClient.start({ KAGGLE_API_TOKEN: "", KAGGLE_USERNAME: "", KAGGLE_KEY: "" });
+  // Anonymous by construction: assert no-credential behaviour, so neither an ambient
+  // KAGGLE_API_TOKEN nor a real ~/.kaggle session (which the developer's machine has!)
+  // can make this pass or fail by accident.
+  const empty = mkdtempSync(path.join(tmpdir(), "kmcp-anon-"));
+  client = await StdioClient.start({ KAGGLE_API_TOKEN: "", KAGGLE_USERNAME: "", KAGGLE_KEY: "", KAGGLE_CONFIG_DIR: empty });
   let failed = 0;
   for (const c of checks) {
     const t0 = Date.now();
@@ -251,6 +284,7 @@ async function main(): Promise<number> {
     }
   }
   client.close();
+  rmSync(empty, { recursive: true, force: true });
   console.log(`\nstdio e2e: ${checks.length - failed}/${checks.length} checks passed`);
   return failed ? 1 : 0;
 }

@@ -10,7 +10,7 @@
  * (that is what makes `datasets.get` 403s debuggable from inside an agent).
  */
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
+import { z, type ZodRawShape } from "zod";
 import fs from "node:fs";
 import path from "node:path";
 import { RPC_CATALOG, ENUM_VALUES } from "./api/generated/catalog.js";
@@ -18,8 +18,11 @@ import { loadConfig, type Config } from "./config.js";
 import { KaggleError, kaggleErrorFrom } from "./errors.js";
 import { Session } from "./auth/session.js";
 import { downloadToFile, rpc } from "./api/client.js";
-import { buildTools, domainsForToolsets, projectBody, type BuiltTool } from "./tools/registry.js";
+import { buildTools, domainsForToolsets, type BuiltTool } from "./tools/registry.js";
 import { CUSTOM_TOOLS, type CustomTool, type ToolContext } from "./tools/custom.js";
+import { buildDomainTools } from "./tools/domains.js";
+import { ADVANCED_TOOL, createDispatcher, jsonResult } from "./tools/dispatch.js";
+import { projectBody } from "./tools/registry.js";
 
 export interface KaggleServer {
   mcp: import("@modelcontextprotocol/sdk/server/mcp.js").McpServer;
@@ -27,11 +30,19 @@ export interface KaggleServer {
   custom: CustomTool[];
   ctx: ToolContext;
   cfg: Config;
+  /** Tool names actually exposed in this mode (grouped: <=10 domain tools). */
+  exposed: { name: string; description: string }[];  mode: "grouped" | "full";
   /** The one and only implementation of a tool call, shared by MCP, CLI and tests. */
   invoke: (name: string, args: Record<string, unknown>) => Promise<CallToolResult>;
 }
 
 const MAX_TEXT_BYTES = Number(process.env.KAGGLE_MCP_MAX_TEXT_BYTES ?? 400_000);
+
+/** Domains kept by KAGGLE_MCP_TOOLSETS. Auth is always on: without login/permissions the
+ *  server is unusable in any scope. */
+function allowedDomains(_cfg: Config): Set<string> {
+  return new Set([...domainsForToolsets(process.env.KAGGLE_MCP_TOOLSETS ?? "all"), "core"]);
+}
 
 function textResult(payload: unknown): CallToolResult {
   let text: string;
@@ -117,62 +128,62 @@ export async function createKaggleServer(overrides: Partial<Config> = {}): Promi
     },
   };
 
-  const tools = buildTools({ reserved: new Set(CUSTOM_TOOLS.map((t) => t.name)), toolsets: process.env.KAGGLE_MCP_TOOLSETS });
-  /**
-   * Single implementation per tool, shared by the MCP registration and the CLI/demo.
-   * Duplicating this logic in `kaggle-mcp call` is how the two paths drift (the CLI once
-   * ignored downloadDir and printed a preview where the tool saved a file).
-   */
+  // ---------------------------------------------------------------- tool surface
+  // Two shapes over one implementation. Grouped (default) exposes <=10 domain tools that take
+  // { action, params }; `full` exposes one tool per Kaggle method. Both route through the same
+  // dispatcher, so grouping cannot change behaviour — only the prompt cost.
+  const mode = (process.env.KAGGLE_MCP_TOOL_MODE ?? "grouped").toLowerCase();
+  const dispatcher = createDispatcher(cfg, session, ctx);
   const invokers = new Map<string, (args: Record<string, unknown>) => Promise<CallToolResult>>();
+  let registeredTools: { name: string; description: string; shape: ZodRawShape; annotations: Record<string, unknown> }[];
 
-  for (const t of tools) {
-    const invoke = async (args: Record<string, unknown>): Promise<CallToolResult> => {
-      try {
-        const [service, method] = t.rpc.split("/");
-        const body = projectBody(t, args ?? {});
-        const wantsFile = t.binary || args.destination || args.downloadDir;
-        if (wantsFile) {
-          // Let downloadToFile derive the name (content-disposition, then .zip/.bin)
-          // when only a directory is given; an explicit destination always wins.
-          let target: string;
-          if (args.destination) {
-            target = path.resolve(String(args.destination));
-            fs.mkdirSync(path.dirname(target), { recursive: true });
-          } else {
-            target = path.resolve(String(args.downloadDir ?? cfg.downloadDir));
-            fs.mkdirSync(target, { recursive: true });
-          }
-          const saved = await downloadToFile(cfg, session, service, method, body, target);
-          return textResult({ saved: saved.path, bytes: saved.bytes, contentType: saved.contentType, rpc: t.rpc });
-        }
-        const res = await rpc(cfg, session, service, method, body);
-        if (res.buffer) {
-          return bytesResult(res.buffer.length, res.contentType, res.buffer.subarray(0, 4000).toString("utf8"));
-        }
-        return textResult(res.json);
-      } catch (e) {
-        return errorResult(e, t.rpc);
-      }
-    };
-    invokers.set(t.name, invoke);
-    mcp.registerTool(t.name, { title: t.annotations.title, description: t.description, inputSchema: t.shape, annotations: t.annotations }, invoke);
+  if (mode === "full") {
+    for (const t of dispatcher.flat) {
+      mcp.registerTool(t.name, { title: t.annotations.title, description: t.description, inputSchema: t.shape, annotations: t.annotations }, (args) => dispatcher.invoke(t.name, args ?? {}));
+    }
+    for (const c of CUSTOM_TOOLS) {
+      mcp.registerTool(c.name, { title: c.annotations.title, description: c.description, inputSchema: c.inputSchema, annotations: c.annotations }, (args) => dispatcher.invoke(c.name, args ?? {}));
+    }
+    registeredTools = [
+      ...dispatcher.flat.map((t) => ({ name: t.name, description: t.description, shape: t.shape, annotations: t.annotations })),
+      ...CUSTOM_TOOLS.map((c) => ({ name: c.name, description: c.description, shape: c.inputSchema, annotations: c.annotations })),
+    ];
+    ctx.log(`tool mode: full (${dispatcher.flat.length} generated + ${CUSTOM_TOOLS.length} orchestration)`);
+  } else {
+    const domains = buildDomainTools(dispatcher.flat, allowedDomains(cfg));
+    for (const d of domains) {
+      mcp.registerTool(d.name, { title: d.title, description: d.description, inputSchema: d.shape, annotations: d.annotations }, (args) => dispatcher.invoke(d.name, args ?? {}));
+    }
+    const advanced = {
+      name: ADVANCED_TOOL,
+      title: "Kaggle Advanced",
+      description: [
+        "Direct access to Kaggle's RPC layer and the self-documenting entry point of this server.",
+        "Actions:",
+        "  rpc        — call any Kaggle method as { rpc: \"<Service>.<Name>/<Method>\", body: {...}, saveTo?, timeoutSeconds? }",
+        "  describe   — full parameter contract for a domain tool or one RPC (incl. every enum value)",
+        "  list_rpc   — every Kaggle method (filter by keyword) — nothing is reachable only here",
+        "  list_enums — enum member lists used by request fields",
+        "Nothing is lost by the grouped surface: any of Kaggle's 143 methods works through this tool.",
+      ].join("\n"),
+      shape: {
+        action: z.enum(["rpc", "describe", "list_rpc", "list_enums"]).describe("Required operation."),
+        params: z.record(z.unknown()).optional().describe("rpc/describe/list_rpc/list_enums arguments, e.g. { rpc, body } or { tool }."),
+      },
+      annotations: { title: "Kaggle Advanced", openWorldHint: true, destructiveHint: true, readOnlyHint: false },
+    } as const;
+    mcp.registerTool(advanced.name, { title: advanced.title, description: advanced.description, inputSchema: advanced.shape, annotations: advanced.annotations }, (args) => dispatcher.invoke(advanced.name, args ?? {}));
+    registeredTools = [...domains, advanced].map((d) => ({ name: d.name, description: d.description, shape: d.shape as ZodRawShape, annotations: (d as unknown as { annotations: Record<string, unknown> }).annotations }));
+    ctx.log(`tool mode: grouped (${registeredTools.length} tools over ${dispatcher.flat.length} RPC methods + ${CUSTOM_TOOLS.length} flows)`);
   }
 
-  const wanted = new Set([...domainsForToolsets(process.env.KAGGLE_MCP_TOOLSETS ?? "all"), "core"]);
-  for (const t of CUSTOM_TOOLS) {
-    // Hand-written orchestration tools follow the same KAGGLE_MCP_TOOLSETS scope as the
-    // generated ones; `core` (auth, diagnostics, raw RPC) is always available.
-    if (t.domain && !wanted.has(t.domain) && !wanted.has("all")) continue;
-    const invoke = async (args: Record<string, unknown>): Promise<CallToolResult> => {
-      try {
-        return textResult(await t.handler(args ?? {}, ctx));
-      } catch (e) {
-        return errorResult(e, t.name);
-      }
-    };
-    invokers.set(t.name, invoke);
-    mcp.registerTool(t.name, { title: t.annotations.title, description: t.description, inputSchema: t.inputSchema, annotations: t.annotations }, invoke);
-  }
+  /**
+   * Single implementation per call, shared by the MCP registration and the CLI/demo.
+   * Duplicating this logic is how the two paths once drifted (the CLI ignored downloadDir and
+   * printed a preview where the tool saved a file).
+   */
+  for (const t of registeredTools) invokers.set(t.name, (args) => dispatcher.invoke(t.name, args));
+
 
   // ------------------------------------------------------------ resources
   mcp.registerResource(
@@ -231,14 +242,16 @@ export async function createKaggleServer(overrides: Partial<Config> = {}): Promi
 
   return {
     mcp,
-    tools,
+    tools: dispatcher.flat,
     custom: CUSTOM_TOOLS,
     ctx,
     cfg,
+    mode: mode === "full" ? "full" : "grouped",
+    exposed: registeredTools.map((t) => ({ name: t.name, description: t.description })),
     invoke: async (name, args) => {
       const fn = invokers.get(name);
       if (!fn) {
-        return errorResult(new KaggleError({ status: 404, message: `Unknown tool "${name}"`, rpc: name, hint: "See `kaggle-mcp tools` or the tools/list response." }), name);
+        return errorResult(new KaggleError({ status: 404, message: `Unknown tool "${name}"`, rpc: name, hint: "kaggle_advanced list_rpc shows every Kaggle method; grouped tools take { action, params }." }), name);
       }
       return fn(args ?? {});
     },
