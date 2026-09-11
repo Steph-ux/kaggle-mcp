@@ -16,3 +16,8 @@ kaggle-downloads/
 
 
 scripts/scratch*
+
+vg*.txt
+grp*.txt
+final*.log
+
