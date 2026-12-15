@@ -20,7 +20,37 @@ import {
 } from "../auth/oauth.js";
 import { deleteCredentials, loadCredentials, type StoredCredentials } from "../auth/store.js";
 import type { Session } from "../auth/session.js";
+import {
+  extractXsrfFromCookieHeader,
+  listProfiles,
+  loadWebSession,
+  readKaggleCookiesFromCdp,
+  saveWebSession,
+  type WebSession,
+} from "../auth/profiles.js";
+import {
+  parseWebKernelSessionsResponse,
+  WEB_RPC,
+  webRpc,
+  webRpcPath,
+  webRpcWithSession,
+} from "../api/web-client.js";
 import { RPC_CATALOG } from "../api/generated/catalog.js";
+import { readNotebookOutputLines } from "../browser/cdp.js";
+import {
+  downloadSignedUrlToFile,
+  extractSessionIdFromText,
+  fetchLiveLogsSnapshot,
+  formatQuotaBlock,
+  listAllKernelOutputs,
+  loadTrackedSessions,
+  matchesFilePattern,
+  parseLogBlob,
+  recordTrackedSession,
+  resolveAccelerator,
+  resolveKernelSessionId,
+  splitKernelRef,
+} from "./kernel-ops.js";
 
 export interface ToolContext {
   cfg: Config;
@@ -235,12 +265,12 @@ export const CUSTOM_TOOLS: CustomTool[] = [
       } catch (e) {
         identity = { error: (e as Error).message };
       }
-      const stored = loadCredentials(ctx.cfg);
+      const stored = loadCredentials(ctx.session.activeConfig());
       return ok({
         ...status,
         identity,
         renewable: !!stored?.refresh_token,
-        credentialsFile: path.join(ctx.cfg.configDir, "credentials.json"),
+        credentialsFile: path.join(ctx.session.activeConfig().configDir, "credentials.json"),
         note: status.kind === "bearer" && isKgAT(status.source) === false && !stored?.refresh_token
           ? "No refresh token: re-login with `kaggle-mcp auth login` to get a self-renewing session."
           : undefined,
@@ -262,8 +292,9 @@ export const CUSTOM_TOOLS: CustomTool[] = [
     annotations: { title: "Kaggle OAuth login", idempotentHint: false, openWorldHint: true },
     handler: async (args, ctx) => {
       const scopes = (args.scopes as string[] | undefined) ?? ctx.cfg.scopes;
+      const targetCfg = ctx.session.activeConfig();
       if (args.wait) {
-        const res = await login(ctx.cfg, {
+        const res = await login(targetCfg, {
           scopes,
           timeoutMs: (args.timeoutSeconds ?? 300) * 1000,
           openBrowser: async (url) => {
@@ -271,11 +302,13 @@ export const CUSTOM_TOOLS: CustomTool[] = [
           },
           log: ctx.log,
         });
-        return ok({ mode: "loopback", username: res.credentials.username, scopes, expiresAt: res.credentials.access_token_expiration, introspection: res.introspection });
+        ctx.session.switchProfile(ctx.session.profile, false);
+        return ok({ mode: "loopback", profile: ctx.session.profile, username: res.credentials.username, scopes, expiresAt: res.credentials.access_token_expiration, introspection: res.introspection });
       }
-      const start = await startLogin(ctx.cfg, { scopes, port: args.port, clientName: args.clientName, manual: true });
+      const start = await startLogin(targetCfg, { scopes, port: args.port, clientName: args.clientName, manual: true });
       return ok({
         mode: "manual",
+        profile: ctx.session.profile,
         authorizeUrl: start.authorizeUrl,
         clientId: start.clientId,
         redirectUri: start.redirectUri,
@@ -288,15 +321,22 @@ export const CUSTOM_TOOLS: CustomTool[] = [
     name: "kaggle_auth_login_complete",
     domain: "core",
     description: "Exchange the authorization code from kaggle_auth_login for tokens and store the renewable session (~/.kaggle/credentials.json).",
-    inputSchema: { code: z.string().min(8).describe("The `code` from the redirect URL (32 hex chars).") },
+    inputSchema: {
+      code: z.string().min(8).describe("The `code` from the redirect URL (32 hex chars)."),
+      account: z.string().optional().describe("Optional profile name to store this OAuth session under (defaults to active profile)."),
+    },
     annotations: { title: "Complete Kaggle OAuth login", openWorldHint: true },
     handler: async (args, ctx) => {
       const pending = loadPending();
       if (!pending) {
         throw new KaggleError({ status: 400, rpc: "auth/login", message: "No pending login.", hint: "Call kaggle_auth_login first." });
       }
-      const res = await finishLogin(ctx.cfg, pending, args.code as string);
+      const profileName = (args.account as string | undefined)?.trim() || ctx.session.profile;
+      if (profileName !== ctx.session.profile) ctx.session.switchProfile(profileName, true);
+      const res = await finishLogin(ctx.session.activeConfig(), pending, args.code as string);
+      ctx.session.switchProfile(profileName, true);
       return ok({
+        profile: profileName,
         username: res.credentials.username,
         clientId: pending.clientId,
         scopes: res.credentials.scopes,
@@ -333,12 +373,110 @@ export const CUSTOM_TOOLS: CustomTool[] = [
     inputSchema: { revoke: z.boolean().optional().describe("Also revoke the token on Kaggle (default true).") },
     annotations: { title: "Kaggle logout", destructiveHint: true, openWorldHint: true },
     handler: async (args, ctx) => {
-      const stored = loadCredentials(ctx.cfg);
+      const stored = loadCredentials(ctx.session.activeConfig());
       let revoked = false;
       if (args.revoke !== false && stored?.refresh_token) revoked = await revokeToken(ctx.cfg, stored.refresh_token).catch(() => false);
-      const removed = deleteCredentials(ctx.cfg);
+      const removed = deleteCredentials(ctx.session.activeConfig());
       clearPending();
-      return ok({ revoked, localCredentialsRemoved: removed });
+      return ok({ revoked, localCredentialsRemoved: removed, profile: ctx.session.profile });
+    },
+  },
+  {
+    name: "kaggle_auth_accounts_list",
+    domain: "core",
+    description:
+      "List all configured Kaggle account profiles (`default` + `~/.kaggle/profiles/*`), showing which one is active and whether OAuth, API token, legacy key, or browser web-session cookies are configured.",
+    inputSchema: {},
+    annotations: { title: "List Kaggle accounts", readOnlyHint: true, openWorldHint: false },
+    handler: async (_a, ctx) => {
+      const profiles = listProfiles(ctx.cfg);
+      return ok({
+        activeProfile: ctx.session.profile,
+        activeUsername: ctx.session.username || null,
+        count: profiles.length,
+        profiles,
+      });
+    },
+  },
+  {
+    name: "kaggle_auth_account_use",
+    domain: "core",
+    description:
+      "Switch the active Kaggle account profile at runtime (without restarting the MCP server). Persists the active profile in `~/.kaggle/mcp-active-profile.json` unless `persist: false`.",
+    inputSchema: {
+      account: z.string().min(1).describe("Profile name (e.g. `default`, `mahuton`, `smamazazel`)."),
+      persist: z.boolean().optional().describe("Remember this profile across server restarts (default true)."),
+    },
+    annotations: { title: "Switch active Kaggle account", idempotentHint: true, openWorldHint: false },
+    handler: async (args, ctx) => {
+      const status = ctx.session.switchProfile(String(args.account), args.persist !== false);
+      return ok({
+        switchedTo: ctx.session.profile,
+        status,
+        profiles: listProfiles(ctx.cfg),
+      });
+    },
+  },
+  {
+    name: "kaggle_auth_web_session_import",
+    domain: "core",
+    description:
+      "Import www.kaggle.com browser session cookies + XSRF-TOKEN into a profile (from a local Chrome DevTools port like 9225 or a raw Cookie header) and verify the account via GetCurrentUser. Enables interactive Draft/Edit session listing, concurrency limits, and web-level cancellation.",
+    inputSchema: {
+      account: z.string().optional().describe("Profile name to save under (defaults to the verified Kaggle username)."),
+      cdpPort: z.number().int().min(1).max(65535).optional().describe("Local Chrome remote-debugging port to read cookies from (default 9225 when cookieHeader is omitted)."),
+      cookieHeader: z.string().optional().describe("Raw `Cookie` header string from www.kaggle.com (alternative to cdpPort)."),
+      xsrfToken: z.string().optional().describe("Explicit XSRF-TOKEN value (auto-extracted from cookieHeader if omitted)."),
+      use: z.boolean().optional().describe("Switch active profile to this account immediately after import (default true)."),
+    },
+    annotations: { title: "Import Kaggle web session", idempotentHint: false, openWorldHint: true },
+    handler: async (args, ctx) => {
+      let cookieHeader = typeof args.cookieHeader === "string" ? args.cookieHeader.trim() : "";
+      let xsrfToken = typeof args.xsrfToken === "string" ? args.xsrfToken.trim() : "";
+      let cookieNames: string[] | undefined;
+      let importSource = "cookieHeader";
+
+      if (!cookieHeader) {
+        const port = Number(args.cdpPort ?? 9225);
+        const cdp = await readKaggleCookiesFromCdp(port);
+        cookieHeader = cdp.cookieHeader;
+        xsrfToken = xsrfToken || cdp.xsrfToken;
+        cookieNames = cdp.cookieNames;
+        importSource = `cdp:127.0.0.1:${port}`;
+      } else if (!xsrfToken) {
+        xsrfToken = extractXsrfFromCookieHeader(cookieHeader);
+      }
+
+      const candidate: WebSession = {
+        username: "",
+        savedAt: new Date().toISOString(),
+        xsrfToken,
+        cookieHeader,
+        cookieNames,
+      };
+      const me = await webRpcWithSession<any>(ctx.cfg, candidate, webRpcPath(WEB_RPC.getCurrentUser), {});
+      const verifiedUser = String(me.json?.userName ?? "").trim();
+      if (!verifiedUser) {
+        throw new KaggleError({
+          status: 401,
+          rpc: "auth/web_session_import",
+          message: "Cookies were read, but www.kaggle.com did not return an authenticated user (sign in to Kaggle first).",
+        });
+      }
+      candidate.username = verifiedUser;
+      const profileName = (args.account as string | undefined)?.trim() || verifiedUser;
+      const savedPath = saveWebSession(ctx.cfg, profileName, candidate);
+      const switched = args.use !== false ? ctx.session.switchProfile(profileName, true) : undefined;
+      return ok({
+        profile: profileName,
+        username: verifiedUser,
+        userId: me.json?.id ?? null,
+        displayName: me.json?.displayName ?? null,
+        importSource,
+        savedPath,
+        hasXsrfToken: Boolean(xsrfToken),
+        switchedStatus: switched ?? null,
+      });
     },
   },
   {
@@ -657,6 +795,7 @@ export const CUSTOM_TOOLS: CustomTool[] = [
       const [owner, ...rest] = String(args.slug).split("/");
       const kernelSlug = rest.join("-") || path.basename(abs, ext).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const text = kernelType === "notebook" ? JSON.stringify(JSON.parse(raw)) : raw;
+      const accel = resolveAccelerator(args.machineShape as string | undefined);
       const pushed = await rpcJson(ctx.cfg, ctx.session, "kernels.KernelsApiService", "SaveKernel", {
         slug: `${owner}/${kernelSlug}`,
         newTitle: args.title ?? path.basename(abs, ext),
@@ -664,11 +803,12 @@ export const CUSTOM_TOOLS: CustomTool[] = [
         kernelType,
         language,
         isPrivate: !!args.isPrivate,
-        enableGpu: !!args.enableGpu,
+        enableGpu: accel.enableGpu ?? !!args.enableGpu,
+        enableTpu: accel.enableTpu ?? false,
         enableInternet: !!args.enableInternet,
-        machineShape: args.machineShape,
-        datasetDataSources: (args.datasetDataSources as string[] | undefined)?.map((d) => ({ datasetDataSources: d })) ?? [],
-        competitionDataSources: (args.competitionDataSources as string[] | undefined)?.map((c) => ({ competitionName: c })) ?? [],
+        machineShape: accel.machineShape ?? args.machineShape,
+        datasetDataSources: (args.datasetDataSources as string[] | undefined) ?? [],
+        competitionDataSources: (args.competitionDataSources as string[] | undefined) ?? [],
       });
       let run;
       if (args.run) {
@@ -776,5 +916,792 @@ export const CUSTOM_TOOLS: CustomTool[] = [
     inputSchema: {},
     annotations: { title: "Kaggle quota", readOnlyHint: true, openWorldHint: true },
     handler: async (_a, ctx) => ok(await rpcJson(ctx.cfg, ctx.session, "kernels.KernelsApiService", "GetAcceleratorQuotaStatistics", {})),
+  },
+  {
+    name: "kaggle_kernels_gpu_quota",
+    domain: "kernels",
+    description:
+      "Read parsed GPU/TPU weekly quota (hours used, reserved by active runs/drafts, remaining, percent used, reset date) plus exact concurrency limits (gpuInteractive, gpuBatch, cpu, tpu) when a web session is configured.",
+    inputSchema: {},
+    annotations: { title: "Kaggle GPU/TPU quota summary", readOnlyHint: true, openWorldHint: true },
+    handler: async (_a, ctx) => {
+      const hasWeb = Boolean(loadWebSession(ctx.cfg, ctx.session.profile));
+      const hasApiCred = ctx.session.status().kind !== "anonymous";
+      let raw: any;
+      let source: "api" | "web" = "api";
+      if (hasApiCred) {
+        raw = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "GetAcceleratorQuotaStatistics", {});
+      } else if (hasWeb) {
+        const wr = await webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.getQuota), {});
+        raw = wr.json;
+        source = "web";
+      } else {
+        raw = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "GetAcceleratorQuotaStatistics", {});
+      }
+
+      let concurrencyLimits: Record<string, number> | null = null;
+      let activeWebSessionCount: number | null = null;
+      if (hasWeb) {
+        const wsRes = await webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.listKernelSessions), {}, { tolerateErrors: true });
+        if (wsRes.status === 200) {
+          const parsed = parseWebKernelSessionsResponse(wsRes.json);
+          concurrencyLimits = parsed.quotaLimits;
+          activeWebSessionCount = parsed.sessions.length;
+        }
+      }
+
+      const gpu = formatQuotaBlock(raw?.gpuQuota);
+      const tpu = formatQuotaBlock(raw?.tpuQuota);
+      return ok({
+        profile: ctx.session.profile,
+        username: ctx.session.username || null,
+        source,
+        quotaRefreshTime: raw?.quotaRefreshTime ?? null,
+        gpu,
+        tpu,
+        concurrencyLimits,
+        activeWebSessionCount,
+        note: concurrencyLimits
+          ? undefined
+          : "Import a browser web session (kaggle_auth { action: \"web_session_import\" }) to also read exact concurrencyLimits (gpuInteractive, gpuBatch, cpu, tpu).",
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_cancel_run",
+    domain: "kernels",
+    description:
+      "Cancel/stop a QUEUED or RUNNING kernel run (batch or interactive) by slug (`owner/kernel-slug`) or numeric kernelSessionId. Resolves the session id automatically via web sessions, local cache, or output probes.",
+    inputSchema: {
+      slug: z.string().optional().describe("`owner/kernel-slug` of the kernel to cancel."),
+      userName: z.string().optional().describe("Kernel owner slug (alternative to `slug`)."),
+      kernelSlug: z.string().optional().describe("Kernel slug (alternative to `slug`)."),
+      kernelSessionId: z.number().int().positive().optional().describe("Explicit numeric kernel session id (skips lookup)."),
+    },
+    annotations: { title: "Cancel Kaggle kernel run", destructiveHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      let sessionId = args.kernelSessionId as number | undefined;
+      let source = sessionId ? "explicit" : undefined;
+      let ref: { userName: string; kernelSlug: string; slug: string } | undefined;
+      let statusBefore: unknown;
+      const hasWeb = Boolean(loadWebSession(ctx.cfg, ctx.session.profile));
+      const hasApiCred = ctx.session.status().kind !== "anonymous";
+
+      if (args.slug || args.kernelSlug) {
+        ref = splitKernelRef(
+          { slug: args.slug as string | undefined, userName: args.userName as string | undefined, kernelSlug: args.kernelSlug as string | undefined },
+          ctx.session.username,
+        );
+        if (hasApiCred) {
+          const st = await rpc(
+            ctx.cfg,
+            ctx.session,
+            "kernels.KernelsApiService",
+            "GetKernelSessionStatus",
+            { userName: ref.userName, kernelSlug: ref.kernelSlug },
+            { tolerateErrors: true, retries: 0 },
+          );
+          statusBefore = st.json ?? { httpStatus: st.status };
+        }
+        if (!sessionId && hasWeb) {
+          const wsRes = await webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.listKernelSessions), {}, { tolerateErrors: true });
+          if (wsRes.status === 200) {
+            const { sessions } = parseWebKernelSessionsResponse(wsRes.json);
+            const match = sessions.find((s) => s.slug?.toLowerCase() === ref!.slug.toLowerCase());
+            if (match?.kernelSessionId) {
+              sessionId = match.kernelSessionId;
+              source = "web_active_sessions";
+            }
+          }
+        }
+        if (!sessionId && hasApiCred) {
+          const resolved = await resolveKernelSessionId(ctx.cfg, ctx.session, ref.userName, ref.kernelSlug);
+          sessionId = resolved.kernelSessionId;
+          source = resolved.source;
+        }
+      }
+
+      if (!sessionId) {
+        throw new KaggleError({
+          status: 404,
+          rpc: "kernels.KernelsApiService/CancelKernelSession",
+          message: ref
+            ? `Could not resolve numeric kernelSessionId for ${ref.slug}.`
+            : "Provide `kernelSessionId` or `slug` (`owner/kernel-slug`).",
+          hint:
+            "Kaggle's CancelKernelSession RPC requires a numeric kernelSessionId. Import a web session or pass kernelSessionId explicitly.",
+        });
+      }
+
+      let cancelRes: unknown;
+      let cancelVia: "api" | "web" = "api";
+      if (hasApiCred) {
+        cancelRes = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "CancelKernelSession", {
+          kernelSessionId: sessionId,
+        });
+      } else if (hasWeb) {
+        cancelVia = "web";
+        const wr = await webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.cancelKernelSession), {
+          kernelSessionId: sessionId,
+        });
+        cancelRes = wr.json;
+      } else {
+        cancelRes = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "CancelKernelSession", {
+          kernelSessionId: sessionId,
+        });
+      }
+
+      let statusAfter: unknown;
+      if (ref && hasApiCred) {
+        const st = await rpc(
+          ctx.cfg,
+          ctx.session,
+          "kernels.KernelsApiService",
+          "GetKernelSessionStatus",
+          { userName: ref.userName, kernelSlug: ref.kernelSlug },
+          { tolerateErrors: true, retries: 0 },
+        );
+        statusAfter = st.json ?? { httpStatus: st.status };
+      }
+
+      return ok({
+        profile: ctx.session.profile,
+        slug: ref?.slug ?? null,
+        kernelSessionId: sessionId,
+        sessionIdSource: source,
+        cancelVia,
+        statusBefore,
+        cancelResponse: cancelRes,
+        statusAfter,
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_list_active_sessions",
+    domain: "kernels",
+    description:
+      "List active QUEUED/RUNNING kernel sessions (interactive Draft/Edit + batch) and exact concurrency limits via Kaggle's web session when configured, combined with recent batch kernel probing.",
+    inputSchema: {
+      user: z.string().optional().describe("Kaggle username to scan (defaults to the active account)."),
+      limit: z.number().int().min(1).max(50).optional().describe("How many recent batch kernels to probe via public API (default 20)."),
+      includeRecent: z.boolean().optional().describe("Also include recently completed/errored kernels in the output (default false)."),
+    },
+    annotations: { title: "List active Kaggle sessions", readOnlyHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const user = ((args.user as string | undefined) || ctx.session.username || "").trim();
+      const hasWeb = Boolean(loadWebSession(ctx.cfg, ctx.session.profile));
+      const hasApiCred = ctx.session.status().kind !== "anonymous";
+      if (!user && !hasWeb) {
+        throw new KaggleError({
+          status: 400,
+          rpc: "kernels/list_active_sessions",
+          message: "Cannot determine Kaggle username. Pass `user` explicitly or authenticate first.",
+        });
+      }
+      const limit = Math.min(Math.max(Number(args.limit ?? 20), 1), 50);
+
+      let webSessions: Array<Record<string, unknown>> = [];
+      let concurrencyLimits: Record<string, number> | null = null;
+      let webQuotaJson: any = null;
+      if (hasWeb) {
+        const [wsList, wsQuota] = await Promise.all([
+          webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.listKernelSessions), {}, { tolerateErrors: true }),
+          webRpc<any>(ctx.cfg, ctx.session.profile, webRpcPath(WEB_RPC.getQuota), {}, { tolerateErrors: true }),
+        ]);
+        if (wsList.status === 200) {
+          const parsed = parseWebKernelSessionsResponse(wsList.json);
+          concurrencyLimits = parsed.quotaLimits;
+          webSessions = parsed.sessions.map((s) => ({
+            slug: s.slug ?? null,
+            title: s.title ?? null,
+            status: s.status ?? "ACTIVE",
+            isActive: true,
+            kernelSessionId: s.kernelSessionId ?? null,
+            executionType: s.sessionType ?? "web_session",
+            machineShape: s.accelerator ?? null,
+            startTime: s.startTime ?? null,
+            source: "web_list_kernel_sessions",
+          }));
+        }
+        if (wsQuota.status === 200) webQuotaJson = wsQuota.json;
+      }
+
+      let apiQuotaJson: any = null;
+      const probed: Array<Record<string, unknown>> = [];
+      if (hasApiCred && user) {
+        const [quotaRes, listRes] = await Promise.all([
+          rpc(ctx.cfg, ctx.session, "kernels.KernelsApiService", "GetAcceleratorQuotaStatistics", {}, { tolerateErrors: true, retries: 0 }),
+          rpc(ctx.cfg, ctx.session, "kernels.KernelsApiService", "ListKernels", {
+            group: "PROFILE",
+            user,
+            sortBy: "DATE_RUN",
+            pageSize: limit,
+          }, { tolerateErrors: true, retries: 0 }),
+        ]);
+        if (quotaRes.status === 200) apiQuotaJson = quotaRes.json;
+
+        const tracked = loadTrackedSessions(ctx.cfg);
+        const trackedBySlug = new Map(tracked.map((t) => [t.slug.toLowerCase(), t]));
+        const candidates = new Map<string, { ref: string; title?: string; lastRunTime?: string; tracked?: (typeof tracked)[number] }>();
+
+        for (const k of Array.isArray(listRes.json?.kernels) ? listRes.json.kernels : []) {
+          const ref = String(k?.ref ?? "");
+          if (!ref) continue;
+          candidates.set(ref.toLowerCase(), {
+            ref,
+            title: k?.title,
+            lastRunTime: k?.lastRunTime,
+            tracked: trackedBySlug.get(ref.toLowerCase()),
+          });
+        }
+        for (const t of tracked) {
+          if (!candidates.has(t.slug.toLowerCase()) && t.slug.toLowerCase().startsWith(`${user.toLowerCase()}/`)) {
+            candidates.set(t.slug.toLowerCase(), { ref: t.slug, lastRunTime: t.startedAt, tracked: t });
+          }
+        }
+
+        const items = [...candidates.values()].slice(0, limit);
+        const concurrency = 5;
+        for (let i = 0; i < items.length; i += concurrency) {
+          const slice = items.slice(i, i + concurrency);
+          const results = await Promise.all(
+            slice.map(async (item) => {
+              const [owner, ...rest] = item.ref.split("/");
+              const kslug = rest.join("/");
+              const st = await rpc(
+                ctx.cfg,
+                ctx.session,
+                "kernels.KernelsApiService",
+                "GetKernelSessionStatus",
+                { userName: owner, kernelSlug: kslug },
+                { tolerateErrors: true, retries: 0, timeoutMs: 15_000 },
+              );
+              const status = String(st.json?.status ?? `HTTP_${st.status}`).toUpperCase();
+              const isActive = status === "QUEUED" || status === "RUNNING" || status === "CANCEL_REQUESTED";
+              const elapsedMinutes = item.lastRunTime
+                ? Math.max(0, Math.round((Date.now() - Date.parse(item.lastRunTime)) / 60_000))
+                : null;
+              return {
+                slug: item.ref,
+                title: item.title ?? null,
+                status,
+                isActive,
+                failureMessage: st.json?.failureMessage || null,
+                lastRunTime: item.lastRunTime ?? null,
+                elapsedMinutes: isActive ? elapsedMinutes : null,
+                kernelSessionId: item.tracked?.kernelSessionId ?? null,
+                executionType: item.tracked?.executionType ?? "batch_or_unknown",
+                machineShape: item.tracked?.machineShape ?? null,
+                source: "api_status_probe",
+              };
+            }),
+          );
+          probed.push(...results);
+        }
+      }
+
+      const activeBySlug = new Map<string, Record<string, unknown>>();
+      for (const s of webSessions) {
+        const key = String(s.slug ?? s.kernelSessionId ?? Math.random()).toLowerCase();
+        activeBySlug.set(key, s);
+      }
+      for (const p of probed) {
+        if (!p.isActive) continue;
+        const key = String(p.slug ?? "").toLowerCase();
+        if (!activeBySlug.has(key)) activeBySlug.set(key, p);
+      }
+
+      const active = [...activeBySlug.values()];
+      const quotaSrc = webQuotaJson ?? apiQuotaJson;
+      const gpuQuota = formatQuotaBlock(quotaSrc?.gpuQuota);
+      const tpuQuota = formatQuotaBlock(quotaSrc?.tpuQuota);
+      const hiddenInteractiveGpuSuspected = Boolean(!hasWeb && gpuQuota?.hasActiveReservation && active.length === 0);
+
+      return ok({
+        profile: ctx.session.profile,
+        user: user || null,
+        webSessionUsed: hasWeb,
+        apiProbeUsed: hasApiCred,
+        scannedKernels: probed.length,
+        activeCount: active.length,
+        activeSessions: active,
+        concurrencyLimits,
+        gpuQuotaSummary: gpuQuota
+          ? { usedHours: gpuQuota.usedHours, reservedHours: gpuQuota.reservedHours, remainingHours: gpuQuota.remainingHours, hasActiveReservation: gpuQuota.hasActiveReservation }
+          : null,
+        tpuQuotaSummary: tpuQuota
+          ? { usedHours: tpuQuota.usedHours, reservedHours: tpuQuota.reservedHours, remainingHours: tpuQuota.remainingHours, hasActiveReservation: tpuQuota.hasActiveReservation }
+          : null,
+        hiddenInteractiveGpuSuspected,
+        note: hiddenInteractiveGpuSuspected
+          ? "gpuQuota.reservedHours > 0 even though no recent batch kernel is RUNNING/QUEUED — import a web session to see interactive Draft/Edit sessions."
+          : undefined,
+        recentKernels: args.includeRecent ? probed : undefined,
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_live_logs",
+    domain: "kernels",
+    description:
+      "Read live execution logs while a kernel is RUNNING (via Kaggle's SSE logs stream with bounded snapshot), with automatic fallback to persisted logs once finished, plus status and failureMessage.",
+    inputSchema: {
+      slug: z.string().optional().describe("`owner/kernel-slug`."),
+      userName: z.string().optional().describe("Owner slug (alternative to `slug`)."),
+      kernelSlug: z.string().optional().describe("Kernel slug (alternative to `slug`)."),
+      kernelSessionId: z.number().int().positive().optional().describe("Optional explicit numeric session id."),
+      tailLines: z.number().int().min(1).max(2000).optional().describe("Number of trailing log lines to return (default 100)."),
+      collectSeconds: z.number().int().min(1).max(60).optional().describe("Max seconds to collect from the live SSE stream (default 4)."),
+      browserFallback: z.boolean().optional().describe("When the API has no logs yet, read the output of the open notebook tab instead (default true)."),
+      cdpPort: z.number().int().min(1).max(65535).optional().describe("Chrome remote-debugging port used by the browser fallback (default 9225)."),
+      versionLabel: z.string().optional(),
+    },
+    annotations: { title: "Live Kaggle kernel logs", readOnlyHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const tailLines = Math.min(Math.max(Number(args.tailLines ?? 100), 1), 2000);
+      const ref =
+        args.slug || args.kernelSlug
+          ? splitKernelRef(
+              { slug: args.slug as string | undefined, userName: args.userName as string | undefined, kernelSlug: args.kernelSlug as string | undefined },
+              ctx.session.username,
+            )
+          : undefined;
+
+      if (!ref && !args.kernelSessionId) {
+        throw new KaggleError({
+          status: 400,
+          rpc: "kernels/live_logs",
+          message: "Provide `slug` (`owner/kernel-slug`) or `kernelSessionId`.",
+        });
+      }
+
+      const [statusRes, liveRes] = await Promise.all([
+        ref
+          ? rpc(
+              ctx.cfg,
+              ctx.session,
+              "kernels.KernelsApiService",
+              "GetKernelSessionStatus",
+              { userName: ref.userName, kernelSlug: ref.kernelSlug, versionLabel: args.versionLabel },
+              { tolerateErrors: true, retries: 0 },
+            )
+          : Promise.resolve(undefined),
+        fetchLiveLogsSnapshot(ctx.cfg, ctx.session, {
+          userName: ref?.userName,
+          kernelSlug: ref?.kernelSlug,
+          kernelSessionId: args.kernelSessionId as number | undefined,
+          collectSeconds: args.collectSeconds as number | undefined,
+        }).catch((e) => ({
+          ok: false,
+          source: "error" as const,
+          entries: [],
+          reachedEndOfLog: false,
+          statusCode: 0,
+          errorMessage: (e as Error).message,
+        })),
+      ]);
+
+      let entries = liveRes.entries;
+      let logSource: string = liveRes.source;
+      let reachedEndOfLog = liveRes.reachedEndOfLog;
+      let detectedSessionId = extractSessionIdFromText(liveRes.errorMessage ?? "");
+
+      // Fallback to persisted output log when SSE stream is unavailable (e.g. completed session or 404 webtier)
+      if ((!liveRes.ok || entries.length === 0) && ref) {
+        const outRes = await rpc(
+          ctx.cfg,
+          ctx.session,
+          "kernels.KernelsApiService",
+          "ListKernelSessionOutput",
+          { userName: ref.userName, kernelSlug: ref.kernelSlug, pageSize: 1, versionLabel: args.versionLabel },
+          { tolerateErrors: true, retries: 0 },
+        );
+        if (outRes.status === 200 && typeof outRes.json?.log === "string" && outRes.json.log.trim()) {
+          entries = parseLogBlob(outRes.json.log);
+          logSource = "persisted_output_log";
+          reachedEndOfLog = true;
+        }
+        if (!detectedSessionId && Array.isArray(outRes.json?.files)) {
+          for (const f of outRes.json.files) {
+            detectedSessionId = extractSessionIdFromText(String(f?.url ?? ""));
+            if (detectedSessionId) break;
+          }
+        }
+      }
+
+      const lines = entries.flatMap((e) => {
+        const prefix = e.time !== undefined ? `[${e.time.toFixed(1)}s ${e.stream}] ` : `[${e.stream}] `;
+        return e.data
+          .replace(/\r\n/g, "\n")
+          .split("\n")
+          .filter((l, idx, arr) => l.length > 0 || idx < arr.length - 1)
+          .map((l) => `${prefix}${l}`);
+      });
+
+      // Last resort for interactive Draft/Edit sessions: the API exposes nothing while the
+      // notebook runs in the browser, but the tab itself holds the live output stream.
+      let browserLines: string[] | undefined;
+      let browserNote: string | undefined;
+      if (lines.length === 0 && args.browserFallback !== false) {
+        const port = Number(args.cdpPort ?? 9225);
+        const browser = await readNotebookOutputLines(port, ref?.slug).catch((e) => ({
+          found: false, lines: [] as string[], totalLines: 0, iframes: [] as string[],
+          source: "none" as const, note: (e as Error).message,
+        }));
+        if (browser.lines.length) {
+          browserLines = browser.lines;
+          logSource = "browser_dom";
+          reachedEndOfLog = false;
+        } else {
+          browserNote = browser.note;
+        }
+      }
+
+      const allLines = browserLines ?? lines;
+      const tail = allLines.slice(-tailLines);
+
+      return ok({
+        slug: ref?.slug ?? null,
+        kernelSessionId: (args.kernelSessionId as number | undefined) ?? detectedSessionId ?? null,
+        status: statusRes?.json?.status ?? null,
+        failureMessage: statusRes?.json?.failureMessage || null,
+        logSource,
+        reachedEndOfLog,
+        totalLines: allLines.length,
+        returnedLines: tail.length,
+        streamError: !liveRes.ok && entries.length === 0 ? liveRes.errorMessage : undefined,
+        browserFallbackNote: browserNote,
+        tail: tail.join("\n"),
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_browser_logs",
+    domain: "kernels",
+    description:
+      "Read the live output of an interactive Draft/Edit session straight from the open Kaggle notebook tab (Chrome DevTools), which the public API never exposes. Also reports the Jupyter session token of the notebook proxy.",
+    inputSchema: {
+      slug: z.string().optional().describe("`owner/kernel-slug` of the notebook tab to read (defaults to the first Kaggle editor tab)."),
+      tailLines: z.number().int().min(1).max(5000).optional().describe("Trailing lines to return (default 120)."),
+      cdpPort: z.number().int().min(1).max(65535).optional().describe("Chrome remote-debugging port (default 9225)."),
+      targetId: z.string().optional().describe("Explicit DevTools target id instead of matching by slug."),
+    },
+    annotations: { title: "Read interactive session output from the browser", readOnlyHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const port = Number(args.cdpPort ?? 9225);
+      const tailLines = Math.min(Math.max(Number(args.tailLines ?? 120), 1), 5000);
+      const browser = await readNotebookOutputLines(port, args.slug as string | undefined, args.targetId as string | undefined);
+      const tail = browser.lines.slice(-tailLines);
+      return ok({
+        profile: ctx.session.profile,
+        found: browser.found,
+        tabUrl: browser.tabUrl ?? null,
+        source: browser.source,
+        totalLines: browser.totalLines,
+        returnedLines: tail.length,
+        iframes: browser.iframes.filter((u) => u.includes("jupyter-proxy")).map((u) => u.slice(0, 120)),
+        hasJupyterSessionToken: Boolean(browser.jupyterSessionToken),
+        note: browser.note,
+        tail: tail.join("\n"),
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_run",
+    domain: "kernels",
+    description:
+      "Run or relaunch a Kaggle kernel with explicit accelerator selection (NvidiaTeslaT4, NvidiaTeslaT4x2, NvidiaTeslaP100, Tpu1VmV38, cpu) and optional forceCancelPrevious to avoid ConcurrencyViolation.",
+    inputSchema: {
+      slug: z.string().describe("`owner/kernel-slug` to run."),
+      filePath: z.string().optional().describe("Optional local .ipynb / .py / .R file to push before running. Omit to relaunch the existing remote kernel."),
+      accelerator: z.string().optional().describe("Accelerator / machineShape: NvidiaTeslaT4 (or t4), NvidiaTeslaT4x2 (or t4x2), NvidiaTeslaP100 (or p100), Tpu1VmV38 (or tpu), or cpu."),
+      executionType: z.enum(["SAVE_AND_RUN_ALL", "INTER_ACTIVE", "QUICK_SAVE"]).optional().describe("Batch commit (SAVE_AND_RUN_ALL, default) or interactive session (INTER_ACTIVE)."),
+      forceCancelPrevious: z.boolean().optional().describe("Cancel any currently QUEUED/RUNNING session on this kernel before launching (default false)."),
+      title: z.string().optional(),
+      isPrivate: z.boolean().optional(),
+      enableInternet: z.boolean().optional(),
+      datasetDataSources: z.array(z.string()).optional(),
+      competitionDataSources: z.array(z.string()).optional(),
+      kernelDataSources: z.array(z.string()).optional(),
+      modelDataSources: z.array(z.string()).optional(),
+      dockerImage: z.string().optional(),
+      sessionTimeoutSeconds: z.number().int().positive().optional(),
+      waitSeconds: z.number().int().min(0).max(3600).optional().describe("Optional seconds to poll status after launch (default 0 = return immediately)."),
+    },
+    annotations: { title: "Run or relaunch Kaggle kernel", idempotentHint: false, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const ref = splitKernelRef({ slug: args.slug as string }, ctx.session.username);
+      const executionType = (args.executionType as string | undefined) ?? "SAVE_AND_RUN_ALL";
+      const accel = resolveAccelerator(args.accelerator as string | undefined);
+
+      let cancelledPrevious: unknown = null;
+      if (args.forceCancelPrevious) {
+        const st = await rpc(
+          ctx.cfg,
+          ctx.session,
+          "kernels.KernelsApiService",
+          "GetKernelSessionStatus",
+          { userName: ref.userName, kernelSlug: ref.kernelSlug },
+          { tolerateErrors: true, retries: 0 },
+        );
+        const curStatus = String(st.json?.status ?? "").toUpperCase();
+        if (curStatus === "QUEUED" || curStatus === "RUNNING") {
+          const resolved = await resolveKernelSessionId(ctx.cfg, ctx.session, ref.userName, ref.kernelSlug);
+          if (resolved.kernelSessionId) {
+            const c = await rpc(
+              ctx.cfg,
+              ctx.session,
+              "kernels.KernelsApiService",
+              "CancelKernelSession",
+              { kernelSessionId: resolved.kernelSessionId },
+              { tolerateErrors: true, retries: 0 },
+            );
+            cancelledPrevious = { kernelSessionId: resolved.kernelSessionId, status: c.status, response: c.json };
+            await new Promise((r) => setTimeout(r, 2000));
+          } else {
+            cancelledPrevious = { attempted: true, warning: "Kernel was active but numeric kernelSessionId could not be resolved automatically." };
+          }
+        }
+      }
+
+      let launchResponse: any;
+      let usedMachineShape = accel.machineShape;
+
+      if (executionType === "INTER_ACTIVE" && !args.filePath) {
+        launchResponse = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "CreateKernelSession", {
+          slug: ref.slug,
+          language: "python",
+          kernelType: "notebook",
+          dockerImage: args.dockerImage,
+          machineShape: accel.machineShape,
+          enableInternet: args.enableInternet ?? true,
+        });
+      } else {
+        let text: string;
+        let kernelType: string;
+        let language: string;
+        let existingMeta: any = {};
+
+        if (args.filePath) {
+          const abs = path.resolve(String(args.filePath));
+          if (!fs.existsSync(abs)) {
+            throw new KaggleError({ status: 400, rpc: "kernels/run", message: `No such file: ${args.filePath}` });
+          }
+          const raw = fs.readFileSync(abs, "utf8");
+          const ext = path.extname(abs).toLowerCase();
+          kernelType = ext === ".ipynb" ? "notebook" : "script";
+          language = ext === ".r" ? "r" : "python";
+          text = kernelType === "notebook" ? JSON.stringify(JSON.parse(raw)) : raw;
+        } else {
+          const remote = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "GetKernel", {
+            userName: ref.userName,
+            kernelSlug: ref.kernelSlug,
+          });
+          existingMeta = remote?.metadata ?? {};
+          text = remote?.blob?.source ?? "";
+          if (!text) {
+            throw new KaggleError({
+              status: 400,
+              rpc: "kernels/run",
+              message: `Remote kernel ${ref.slug} returned no source code; pass filePath to push local source.`,
+            });
+          }
+          kernelType = String(existingMeta.kernelType || remote?.blob?.kernelType || "notebook").toLowerCase();
+          language = String(existingMeta.language || remote?.blob?.language || "python").toLowerCase();
+        }
+
+        usedMachineShape = accel.machineShape ?? existingMeta.machineShape;
+        launchResponse = await rpcJson<any>(ctx.cfg, ctx.session, "kernels.KernelsApiService", "SaveKernel", {
+          slug: ref.slug,
+          newTitle: (args.title as string | undefined) ?? existingMeta.title ?? ref.kernelSlug,
+          text,
+          language,
+          kernelType,
+          isPrivate: args.isPrivate !== undefined ? Boolean(args.isPrivate) : (existingMeta.isPrivate ?? true),
+          enableGpu: accel.enableGpu !== undefined ? accel.enableGpu : Boolean(existingMeta.enableGpu),
+          enableTpu: accel.enableTpu !== undefined ? accel.enableTpu : Boolean(existingMeta.enableTpu),
+          enableInternet: args.enableInternet !== undefined ? Boolean(args.enableInternet) : (existingMeta.enableInternet ?? true),
+          datasetDataSources: (args.datasetDataSources as string[] | undefined) ?? existingMeta.datasetDataSources ?? [],
+          competitionDataSources: (args.competitionDataSources as string[] | undefined) ?? existingMeta.competitionDataSources ?? [],
+          kernelDataSources: (args.kernelDataSources as string[] | undefined) ?? existingMeta.kernelDataSources ?? [],
+          modelDataSources: (args.modelDataSources as string[] | undefined) ?? existingMeta.modelDataSources ?? [],
+          dockerImage: (args.dockerImage as string | undefined) ?? existingMeta.dockerImage,
+          sessionTimeoutSeconds: args.sessionTimeoutSeconds,
+          kernelExecutionType: executionType,
+          machineShape: usedMachineShape,
+        });
+      }
+
+      const detectedSessionId = extractSessionIdFromText(JSON.stringify(launchResponse ?? ""));
+      recordTrackedSession(ctx.cfg, {
+        slug: ref.slug,
+        kernelSessionId: detectedSessionId,
+        operationName: typeof launchResponse?.name === "string" ? launchResponse.name : undefined,
+        executionType,
+        machineShape: usedMachineShape,
+        startedAt: new Date().toISOString(),
+      });
+
+      let status: unknown = null;
+      const waitSeconds = Number(args.waitSeconds ?? 0);
+      if (waitSeconds > 0) {
+        const deadline = Date.now() + Math.min(waitSeconds, 3600) * 1000;
+        for (;;) {
+          const st = await rpc(
+            ctx.cfg,
+            ctx.session,
+            "kernels.KernelsApiService",
+            "GetKernelSessionStatus",
+            { userName: ref.userName, kernelSlug: ref.kernelSlug },
+            { tolerateErrors: true, retries: 0 },
+          );
+          status = st.json ?? { httpStatus: st.status };
+          const s = String(st.json?.status ?? "").toUpperCase();
+          if (/COMPLETE|ERROR|CANCEL/.test(s) || Date.now() >= deadline) break;
+          await new Promise((r) => setTimeout(r, 5000));
+        }
+      }
+
+      return ok({
+        slug: ref.slug,
+        executionType,
+        machineShape: usedMachineShape ?? "CPU",
+        cancelledPrevious,
+        launchResponse,
+        status,
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_output_files",
+    domain: "kernels",
+    description:
+      "List kernel output files with sizes and optional glob filtering (`pattern` / `excludePattern`) so you can inspect outputs before downloading anything large.",
+    inputSchema: {
+      slug: z.string().optional().describe("`owner/kernel-slug`."),
+      userName: z.string().optional(),
+      kernelSlug: z.string().optional(),
+      pattern: z.string().optional().describe("Glob include filter, e.g. `*.json,*.log,*.csv`."),
+      excludePattern: z.string().optional().describe("Glob exclude filter, e.g. `*.safetensors,*.bin`."),
+      versionLabel: z.string().optional(),
+      maxPages: z.number().int().min(1).max(50).optional().describe("Max pages of 100 files to retrieve (default 10)."),
+    },
+    annotations: { title: "List kernel output files", readOnlyHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const ref = splitKernelRef(
+        { slug: args.slug as string | undefined, userName: args.userName as string | undefined, kernelSlug: args.kernelSlug as string | undefined },
+        ctx.session.username,
+      );
+      const { files, truncated, hasLog } = await listAllKernelOutputs(ctx.cfg, ctx.session, ref.userName, ref.kernelSlug, {
+        versionLabel: args.versionLabel as string | undefined,
+        maxPages: args.maxPages as number | undefined,
+      });
+      const matched = files.filter(
+        (f) =>
+          matchesFilePattern(f.fileName, args.pattern as string | undefined) &&
+          !(args.excludePattern && matchesFilePattern(f.fileName, args.excludePattern as string)),
+      );
+      const totalKnownBytes = matched.reduce((n, f) => n + (f.size ?? 0), 0);
+      return ok({
+        slug: ref.slug,
+        totalFilesListed: files.length,
+        matchedCount: matched.length,
+        totalKnownBytes,
+        truncated,
+        hasLog,
+        files: matched.map((f) => ({
+          fileName: f.fileName,
+          size: f.size ?? null,
+          creationDate: f.creationDate ?? null,
+          hasSignedUrl: Boolean(f.url),
+        })),
+      });
+    },
+  },
+  {
+    name: "kaggle_kernels_download_output",
+    domain: "kernels",
+    description:
+      "Selectively download kernel output files matching a glob `pattern` (with `excludePattern` and `maxFileSizeMb` safety cap to avoid downloading multi-GB safetensors by mistake).",
+    inputSchema: {
+      slug: z.string().optional().describe("`owner/kernel-slug`."),
+      userName: z.string().optional(),
+      kernelSlug: z.string().optional(),
+      pattern: z.string().optional().describe("Glob include pattern, e.g. `*.json,*.log,metrics/*.csv`."),
+      excludePattern: z.string().optional().describe("Glob exclude pattern, e.g. `*.safetensors,*.pt,*.bin`."),
+      dest: z.string().optional().describe("Destination directory (defaults to KAGGLE_MCP_DOWNLOAD_DIR/<kernelSlug>)."),
+      maxFileSizeMb: z.number().positive().optional().describe("Skip files whose known size exceeds this limit in MB (default 500)."),
+      dryRun: z.boolean().optional().describe("List matched/skipped files without downloading (default false)."),
+      versionLabel: z.string().optional(),
+      maxPages: z.number().int().min(1).max(50).optional(),
+    },
+    annotations: { title: "Selective download of kernel outputs", readOnlyHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const ref = splitKernelRef(
+        { slug: args.slug as string | undefined, userName: args.userName as string | undefined, kernelSlug: args.kernelSlug as string | undefined },
+        ctx.session.username,
+      );
+      const destRoot = path.resolve((args.dest as string | undefined) ?? path.join(ctx.cfg.downloadDir, ref.kernelSlug));
+      const maxBytes = Number(args.maxFileSizeMb ?? 500) * 1024 * 1024;
+
+      const { files, truncated } = await listAllKernelOutputs(ctx.cfg, ctx.session, ref.userName, ref.kernelSlug, {
+        versionLabel: args.versionLabel as string | undefined,
+        maxPages: args.maxPages as number | undefined,
+      });
+
+      const matched = files.filter(
+        (f) =>
+          matchesFilePattern(f.fileName, args.pattern as string | undefined) &&
+          !(args.excludePattern && matchesFilePattern(f.fileName, args.excludePattern as string)),
+      );
+
+      const downloaded: Array<{ fileName: string; path: string; bytes: number }> = [];
+      const skipped: Array<{ fileName: string; reason: string; size?: number }> = [];
+
+      for (const f of matched) {
+        if (typeof f.size === "number" && f.size > maxBytes) {
+          skipped.push({ fileName: f.fileName, size: f.size, reason: `exceeds maxFileSizeMb (${args.maxFileSizeMb ?? 500} MB)` });
+          continue;
+        }
+        // Prevent path traversal in remote file names
+        const rel = f.fileName.replace(/\\/g, "/").replace(/^\/+/, "");
+        const target = path.resolve(destRoot, rel);
+        if (!target.startsWith(destRoot + path.sep) && target !== destRoot) {
+          skipped.push({ fileName: f.fileName, reason: "unsafe relative path" });
+          continue;
+        }
+        if (args.dryRun) {
+          downloaded.push({ fileName: f.fileName, path: target, bytes: f.size ?? 0 });
+          continue;
+        }
+        if (f.url) {
+          const r = await downloadSignedUrlToFile(ctx.cfg, f.url, target);
+          downloaded.push({ fileName: f.fileName, path: r.path, bytes: r.bytes });
+        } else {
+          const r = await downloadToFile(
+            ctx.cfg,
+            ctx.session,
+            "kernels.KernelsApiService",
+            "DownloadKernelOutput",
+            { ownerSlug: ref.userName, kernelSlug: ref.kernelSlug, filePath: f.fileName },
+            target,
+          );
+          downloaded.push({ fileName: f.fileName, path: r.path, bytes: r.bytes });
+        }
+      }
+
+      return ok({
+        slug: ref.slug,
+        dest: destRoot,
+        dryRun: Boolean(args.dryRun),
+        truncated,
+        matchedCount: matched.length,
+        downloadedCount: downloaded.length,
+        skippedCount: skipped.length,
+        totalBytesDownloaded: downloaded.reduce((n, d) => n + d.bytes, 0),
+        downloaded,
+        skipped,
+      });
+    },
   },
 ];

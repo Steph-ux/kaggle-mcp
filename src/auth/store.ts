@@ -84,7 +84,7 @@ export function deleteCredentials(cfg: Config): boolean {
 /** ~/.kaggle/access_token — the file the CLI/SDK reads for a copied API token. */
 export function readAccessTokenFile(cfg: Config): string | undefined {
   try {
-    const t = fs.readFileSync(path.join(kaggleDir(), "access_token"), "utf8").trim();
+    const t = fs.readFileSync(path.join(cfg.configDir || kaggleDir(), "access_token"), "utf8").trim();
     return t || undefined;
   } catch {
     return undefined;
@@ -93,7 +93,7 @@ export function readAccessTokenFile(cfg: Config): string | undefined {
 
 /** ~/.kaggle/kaggle.json legacy pair. Config values may live in the same file, so read defensively. */
 export function readLegacyKey(cfg: Config): LegacyKey | undefined {
-  const raw = readJson(path.join(kaggleDir(), "kaggle.json"));
+  const raw = readJson(path.join(cfg.configDir || kaggleDir(), "kaggle.json"));
   if (!raw || typeof raw !== "object") return undefined;
   const d = raw as Record<string, unknown>;
   if (typeof d.username === "string" && typeof d.key === "string" && d.key) {
@@ -113,7 +113,7 @@ export function expirationFromSeconds(expiresIn: number, now = new Date()): stri
 export function mirrorAccessTokenFile(cfg: Config, accessToken: string): void {
   if (!accessToken) return;
   try {
-    const dir = kaggleDir();
+    const dir = cfg.configDir || kaggleDir();
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "access_token"), accessToken, { mode: 0o600 });
   } catch {

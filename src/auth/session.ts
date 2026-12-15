@@ -20,12 +20,17 @@ import {
   loadCredentials, readAccessTokenFile, readLegacyKey, saveCredentials,
   mirrorAccessTokenFile, expirationFromSeconds, type StoredCredentials,
 } from "./store.js";
+import {
+  configForProfile, getActiveProfileName, loadWebSession, setActiveProfileName,
+} from "./profiles.js";
 
 export type AuthKind = "oauth" | "bearer" | "basic" | "anonymous";
 
 export interface SessionStatus {
   kind: AuthKind;
   username: string;
+  profile?: string;
+  hasWebSession?: boolean;
   scopes: string[];
   clientId?: string;
   accessTokenPresent: boolean;
@@ -45,6 +50,7 @@ export class Session {
   private renewalError?: string;
   /** Where `tokenOverride` came from, so `auth status` never misattributes the credential. */
   private tokenSource: "env" | "file" | "argument" = "env";
+  private activeProfile: string;
 
   constructor(
     readonly cfg: Config,
@@ -52,24 +58,54 @@ export class Session {
     private tokenOverride?: string,
     private legacyOverride?: { username: string; key: string },
     source?: Session["tokenSource"],
+    profileName = "default",
   ) {
     if (source) this.tokenSource = source;
+    this.activeProfile = profileName;
   }
 
-  static create(cfg: Config): Session {
-    if (cfg.token) return new Session(cfg, undefined, cfg.token, { username: cfg.username, key: cfg.key }, "env");
-    const creds = loadCredentials(cfg);
-    if (creds?.refresh_token) return new Session(cfg, creds);
-    const file = readAccessTokenFile(cfg);
-    if (file) return new Session(cfg, undefined, file, undefined, "file");
-    const envKey = cfg.username && cfg.key ? { username: cfg.username, key: cfg.key } : undefined;
-    const legacy = envKey ?? readLegacyKey(cfg);
-    if (legacy) return new Session(cfg, undefined, undefined, legacy);
-    return new Session(cfg);
+  static create(cfg: Config, profileName?: string): Session {
+    const active = profileName ?? getActiveProfileName(cfg);
+    const pCfg = configForProfile(cfg, active);
+    if (cfg.token && active === "default") {
+      return new Session(cfg, undefined, cfg.token, { username: cfg.username, key: cfg.key }, "env", active);
+    }
+    const creds = loadCredentials(pCfg);
+    if (creds?.refresh_token) return new Session(cfg, creds, undefined, undefined, undefined, active);
+    const file = readAccessTokenFile(pCfg);
+    if (file) return new Session(cfg, undefined, file, undefined, "file", active);
+    const envKey = active === "default" && cfg.username && cfg.key ? { username: cfg.username, key: cfg.key } : undefined;
+    const legacy = envKey ?? readLegacyKey(pCfg);
+    if (legacy) return new Session(cfg, undefined, undefined, legacy, undefined, active);
+    return new Session(cfg, undefined, undefined, undefined, undefined, active);
+  }
+
+  get profile(): string {
+    return this.activeProfile;
+  }
+
+  /** Active profile's Config (with configDir pointing to the profile folder). */
+  activeConfig(): Config {
+    return configForProfile(this.cfg, this.activeProfile);
+  }
+
+  /** Reloads credentials from disk for the given profile (or current profile). */
+  switchProfile(name: string, persist = true): SessionStatus {
+    const target = persist ? setActiveProfileName(this.cfg, name) : name;
+    const next = Session.create(this.cfg, target);
+    this.activeProfile = next.activeProfile;
+    this.creds = next.creds;
+    this.tokenOverride = next.tokenOverride;
+    this.legacyOverride = next.legacyOverride;
+    this.tokenSource = next.tokenSource;
+    this.renewalError = undefined;
+    this.refreshInFlight = undefined;
+    return this.status();
   }
 
   get username(): string {
-    return this.creds?.username || this.legacyOverride?.username || "";
+    const webUser = loadWebSession(this.cfg, this.activeProfile)?.username;
+    return this.creds?.username || this.legacyOverride?.username || webUser || "";
   }
 
   private needsRefresh(): boolean {
@@ -94,8 +130,9 @@ export class Session {
           user_id: t.user_id ?? this.creds!.user_id,
         };
         this.renewalError = undefined;
-        saveCredentials(this.cfg, this.creds);
-        mirrorAccessTokenFile(this.cfg, this.creds.access_token);
+        const pCfg = this.activeConfig();
+        saveCredentials(pCfg, this.creds);
+        mirrorAccessTokenFile(pCfg, this.creds.access_token);
       } catch (e) {
         // Keep an (possibly still valid) token rather than hard-failing on a refresh blip,
         // unless we have nothing to send at all. The reason is recorded and surfaced by
@@ -138,8 +175,9 @@ export class Session {
       access_token_expiration: expirationFromSeconds(t.expires_in || 10800),
       username: t.username || this.creds.username,
     };
-    saveCredentials(this.cfg, this.creds);
-    mirrorAccessTokenFile(this.cfg, this.creds.access_token);
+    const pCfg = this.activeConfig();
+    saveCredentials(pCfg, this.creds);
+    mirrorAccessTokenFile(pCfg, this.creds.access_token);
     return this.status();
   }
 
@@ -147,30 +185,37 @@ export class Session {
     const creds = this.creds;
     const exp = creds?.access_token_expiration;
     const expired = exp ? Date.parse(exp) < Date.now() : false;
+    const web = loadWebSession(this.cfg, this.activeProfile);
+    const common = { profile: this.activeProfile, hasWebSession: Boolean(web) };
     if (this.tokenOverride) {
       const origin = this.tokenSource === "file" ? "~/.kaggle/access_token" : "env KAGGLE_API_TOKEN";
       return {
-        kind: "bearer", username: creds?.username ?? "", scopes: creds?.scopes ?? [], accessTokenPresent: true,
+        ...common,
+        kind: "bearer", username: creds?.username || web?.username || "", scopes: creds?.scopes ?? [], accessTokenPresent: true,
         refreshTokenPresent: false, expired: false,
         source: this.tokenOverride.startsWith("KGAT_") ? `${origin} (API token)` : origin,
       };
     }
     if (creds?.refresh_token) {
       return {
+        ...common,
         kind: "oauth", username: creds.username, scopes: creds.scopes ?? DEFAULT_SCOPES,
         clientId: creds.client_id, accessTokenPresent: !!creds.access_token, refreshTokenPresent: true,
-        expiresAt: exp, expired, renewalError: this.renewalError, source: "~/.kaggle/credentials.json (OAuth2 login)",
+        expiresAt: exp, expired, renewalError: this.renewalError,
+        source: this.activeProfile === "default" ? "~/.kaggle/credentials.json (OAuth2 login)" : `~/.kaggle/profiles/${this.activeProfile}/credentials.json (OAuth2 login)`,
       };
     }
     if (this.legacyOverride?.key) {
       return {
+        ...common,
         kind: "basic", username: this.legacyOverride.username, scopes: [], accessTokenPresent: false,
         refreshTokenPresent: false, expired: false, source: "legacy API key (kaggle.json / env)",
       };
     }
     return {
-      kind: "anonymous", username: "", scopes: [], accessTokenPresent: false, refreshTokenPresent: false,
-      expired: false, source: "none",
+      ...common,
+      kind: "anonymous", username: web?.username ?? "", scopes: [], accessTokenPresent: false, refreshTokenPresent: false,
+      expired: false, source: web ? `web-session (${this.activeProfile})` : "none",
     };
   }
 }

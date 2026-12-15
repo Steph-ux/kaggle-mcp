@@ -57,7 +57,7 @@ test("the two tool surfaces agree: generated + custom == what the server registe
   const names = new Set([...srv.tools.map((t) => t.name), ...srv.custom.map((t) => t.name)]);
   assert.equal(names.size, srv.tools.length + srv.custom.length, "server registered a duplicate name");
   // The server is the source of truth: the CLI must not under-report it.
-  assert.equal(srv.tools.length + srv.custom.length, 150, "update this expectation with the catalog");
+  assert.equal(srv.tools.length + srv.custom.length, 161, "update this expectation with the catalog");
   await srv.mcp.close();
 });
 
